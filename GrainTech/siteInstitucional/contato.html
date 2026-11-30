@@ -56,57 +56,6 @@
   </div>
 </section>
 
-<!-- Formulário de registro de incidente / contato -->
-<section class="secao-formulario" id="registrar-incidente">
-  <div class="container">
-    <div class="cabecalho-formulario">
-      <span class="selo-faq">REGISTRO DIRETO</span>
-      <h2>Abrir Chamado ou Enviar Mensagem</h2>
-      <p>Informe seu e-mail, o título do incidente e uma breve descrição para nossa equipe técnica analisar.</p>
-    </div>
-
-    <form class="formulario-contato" action="#" method="post" novalidate>
-      <div class="campo-form">
-        <label for="email-usuario">Seu e-mail</label>
-        <input
-          type="email"
-          id="email-usuario"
-          name="email"
-          placeholder="nome@cooperativa.com.br"
-          required
-        >
-      </div>
-
-      <div class="campo-form">
-        <label for="titulo-incidente">Título do incidente</label>
-        <input
-          type="text"
-          id="titulo-incidente"
-          name="titulo_incidente"
-          placeholder="Ex.: Oscilação no sensor de temperatura do Silo 03"
-          required
-        >
-      </div>
-
-      <div class="campo-form">
-        <label for="descricao-incidente">Breve descrição</label>
-        <textarea
-          id="descricao-incidente"
-          name="descricao"
-          rows="4"
-          placeholder="Descreva o que aconteceu, quando começou e qual silo ou equipamento foi afetado..."
-          required
-        ></textarea>
-      </div>
-
-      <div class="acoes-formulario">
-        <button type="submit" class="botao botao-laranja">Enviar Chamado</button>
-        <span class="mensagem-feedback" aria-live="polite"></span>
-      </div>
-    </form>
-  </div>
-</section>
-
 <!-- Perguntas frequentes -->
 <section class="secao-faq">
   <div class="selo-faq">PERGUNTAS FREQUENTES</div>
