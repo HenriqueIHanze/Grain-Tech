@@ -18,6 +18,7 @@ body {
     color: #2b2f2a;
     background: #f6f1e6;
     line-height: 1.5;
+    overflow-x: hidden;
 }
 
 /* Caixa que centraliza o conteúdo e limita a largura */
@@ -28,63 +29,68 @@ body {
 }
 
 
-/* - BARRA DE NAVEGAÇÃO (topo) -
-   Logo na esquerda, links no meio e login/cadastro na direita.
-   O "flex" coloca tudo em linha e o "space-between"
-   empurra cada grupo pra um canto. */
+/* - BARRA DE NAVEGAÇÃO (topo) - */
 .navbar {
     background: #fff;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
     padding: 20px 40px;
     border-bottom: 1px solid #e4ddc9;
 }
 
-/* Imagem do logo: só controlamos a altura e a largura se ajusta sozinha */
 .logo-nav {
     display: block;
     height: 30px;
     width: auto;
 }
 
-/* Lista de links do meio (Início, Serviço, Simulador...) */
 .links-nav {
     list-style: none;
     display: flex;
+    flex-wrap: wrap;
     gap: 30px;
-    margin: 1em 0;
-    padding: 0 0 0 40px;
+    margin: 0;
+    padding: 0;
 }
 
-/* Estilo comum dos links do menu e do login */
 .links-nav a,
 .acoes-nav a {
     text-decoration: none;
     color: #2b2f2a;
     font-size: 15px;
+    transition: color 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
 }
 
-/* Link da página atual: fica laranja e com sublinhado */
+.links-nav a:hover,
+.acoes-nav a:not(.botao-cadastro):hover {
+    color: #e0693e;
+}
+
 .links-nav a.ativo {
     color: #e0693e;
     border-bottom: 2px solid #e0693e;
     padding-bottom: 4px;
 }
 
-/* Grupo da direita (Login + Cadastro) */
 .acoes-nav {
     display: flex;
     align-items: center;
     gap: 20px;
 }
 
-/* Botão laranja de Cadastro */
 .acoes-nav a.botao-cadastro {
     background: #e0693e;
     color: #fff;
     padding: 10px 20px;
     border-radius: 10px;
+    font-weight: 600;
+}
+
+.acoes-nav a.botao-cadastro:hover {
+    background: #c85831;
 }
 
 
@@ -96,11 +102,11 @@ body {
     padding: 64px 24px 72px;
 }
 
-/* Etiquetinha laranja "CANAL DE ATENDIMENTO" */
 .selo {
     display: inline-block;
     background: #e0693e;
     font-size: 12px;
+    font-weight: 700;
     padding: 6px 16px;
     border-radius: 20px;
     margin-bottom: 20px;
@@ -111,7 +117,6 @@ body {
     margin-bottom: 16px;
 }
 
-/* Texto de apoio embaixo do título (max-width evita linhas muito longas) */
 .cabecalho p {
     color: #d9ddd6;
     max-width: 560px;
@@ -120,9 +125,7 @@ body {
 }
 
 
-/* ---------- CANAIS DIRETOS E MAPA ----------
-   A seção usa "grid" com 2 colunas: canais de contato
-   à esquerda e o mapa à direita. */
+/* ---------- CANAIS DIRETOS E MAPA ---------- */
 .secao-principal {
     padding: 56px 24px;
 }
@@ -134,7 +137,6 @@ body {
     align-items: center;
 }
 
-/* Títulos e subtítulos */
 .titulo-secao {
     font-size: 22px;
     font-weight: 700;
@@ -148,9 +150,7 @@ body {
 }
 
 
-/* - BOTÕES -
-   ".botao" tem o formato base. Depois combinamos com
-   ".botao-laranja" ou ".botao-contorno" no HTML. */
+/* - BOTÕES - */
 .botao {
     display: inline-block;
     border: none;
@@ -159,11 +159,10 @@ body {
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-/* Botão laranja preenchido (escurece quando passa o mouse) */
 .botao-laranja {
-    width: 100%;
     background: #e0693e;
     color: #fff;
 }
@@ -172,27 +171,30 @@ body {
     background: #c85831;
 }
 
-/* Botão transparente só com borda branca (usado no fundo verde) */
 .botao-contorno {
     background: transparent;
-    border: 1px solid rgba(255, 255, 255, .5);
+    border: 1px solid rgba(255, 255, 255, 0.5);
     color: #fff;
 }
 
+.botao-contorno:hover {
+    border-color: #fff;
+    background: rgba(255, 255, 255, 0.08);
+}
 
-/* - CANAIS DIRETOS (e-mail, telefone, endereço) - */
+
+/* - CANAIS DIRETOS - */
 .lista-canais {
     list-style: none;
 }
 
-/* Cada item: ícone de um lado e texto do outro */
 .lista-canais li {
     display: flex;
+    align-items: center;
     gap: 14px;
     margin-bottom: 20px;
 }
 
-/* Bolinha verde com o ícone dentro */
 .icone-canal {
     width: 40px;
     height: 40px;
@@ -205,42 +207,36 @@ body {
     justify-content: center;
 }
 
-/* Palavrinha cinza em cima (E-mail, Telefone...) */
 .rotulo {
     font-size: 12px;
     color: #6b6f68;
     text-transform: uppercase;
 }
 
-/* Informação em negrito embaixo */
 .valor {
     font-size: 14px;
     font-weight: 600;
 }
 
 
-/* - ÁREA DO MAPA -
-   Caixa tracejada onde fica a imagem do mapa (ela não se mexe). */
+/* - ÁREA DO MAPA - */
 .area-mapa {
-    margin-top: 24px;
     border: 3px dashed #e4ddc9;
     border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #9a9d90;
-    font-size: 13px;
-    text-align: center;
+    background: #fff;
     padding: 12px;
 }
 
-/* propriedades da imagem do mapa */
 .area-mapa img {
+    display: block;
     width: 100%;
     height: auto;
+    border-radius: 6px;
 }
 
-/* Botãozinho branco embaixo do mapa */
 .link-mapa {
     display: block;
     text-align: center;
@@ -254,6 +250,97 @@ body {
 }
 
 
+/* ---------- FORMULÁRIO DE INCIDENTE / CONTATO ---------- */
+.secao-formulario {
+    padding: 0 24px 64px;
+}
+
+.cabecalho-formulario {
+    max-width: 720px;
+    margin: 0 auto 28px;
+    text-align: center;
+}
+
+.cabecalho-formulario h2 {
+    font-size: 26px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.cabecalho-formulario p {
+    color: #6b6f68;
+    font-size: 14px;
+}
+
+.formulario-contato {
+    max-width: 720px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid #e4ddc9;
+    border-radius: 12px;
+    padding: 28px;
+}
+
+.campo-form {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+}
+
+.campo-form label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #2b2f2a;
+}
+
+.campo-form input,
+.campo-form textarea {
+    width: 100%;
+    font-family: inherit;
+    font-size: 14px;
+    color: #2b2f2a;
+    background: #faf7f0;
+    border: 1px solid #d9d1bc;
+    border-radius: 8px;
+    padding: 12px 14px;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.campo-form textarea {
+    resize: vertical;
+    min-height: 110px;
+}
+
+.campo-form input:focus,
+.campo-form textarea:focus {
+    outline: none;
+    background: #fff;
+    border-color: #1c3328;
+}
+
+.acoes-formulario {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 8px;
+}
+
+.mensagem-feedback {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.mensagem-feedback.sucesso {
+    color: #1c3328;
+}
+
+.mensagem-feedback.erro {
+    color: #b83b1b;
+}
+
+
 /* ---------- PERGUNTAS FREQUENTES (FAQ) ---------- */
 .secao-faq {
     background: #f0ead9;
@@ -262,9 +349,11 @@ body {
 }
 
 .selo-faq {
+    display: inline-block;
     color: #e0693e;
     font-size: 12px;
     font-weight: 700;
+    letter-spacing: 0.04em;
     margin-bottom: 12px;
 }
 
@@ -280,45 +369,48 @@ body {
     text-align: left;
 }
 
-/* Caixa branca de cada pergunta */
 .item-faq {
+    position: relative;
     background: #fff;
     border: 1px solid #e4ddc9;
     border-radius: 10px;
     margin-bottom: 12px;
 }
 
-/* TRUQUE DO FAQ SEM JAVASCRIPT:
-   cada pergunta tem um checkbox escondido + um label.
-   Clicar no label marca/desmarca o checkbox, e o CSS
-   mostra ou esconde a resposta de acordo com isso. */
 .item-faq input {
-    display: none;
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
 }
 
-/* A pergunta (parte clicável) */
 .item-faq label {
-    display: block;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
     padding: 18px 22px;
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
 }
 
-/* Setinha pra baixo no canto direito (fica fechado) */
-.item-faq label::after {
-    content: "\25BC";
-    float: right;
-    color: #6b6f68;
+.item-faq input:focus-visible + label {
+    outline: 2px solid #1c3328;
+    outline-offset: -2px;
+    border-radius: 10px;
 }
 
-/* Com o checkbox marcado, a setinha vira pra cima.
-   O sinal "+" pega o label que vem logo depois do input. */
+.item-faq label::after {
+    content: "\25BC";
+    font-size: 12px;
+    color: #6b6f68;
+    flex-shrink: 0;
+}
+
 .item-faq input:checked + label::after {
     content: "\25B2";
 }
 
-/* A resposta começa escondida... */
 .resposta-faq {
     display: none;
     padding: 0 22px 20px;
@@ -326,8 +418,6 @@ body {
     font-size: 14px;
 }
 
-/* ...e aparece quando o checkbox está marcado.
-   O sinal "~" pega a resposta que vem depois do input. */
 .item-faq input:checked ~ .resposta-faq {
     display: block;
 }
@@ -340,7 +430,6 @@ body {
     padding: 48px 24px;
 }
 
-/* Texto na esquerda e botões na direita */
 .conteudo-cta {
     max-width: 1120px;
     margin: 0 auto;
@@ -363,6 +452,7 @@ body {
 
 .botoes-cta {
     display: flex;
+    flex-wrap: wrap;
     gap: 12px;
 }
 
@@ -374,7 +464,6 @@ footer {
     padding: 50px 25px 25px;
 }
 
-/* Links do rodapé herdam a cor e ficam brancos ao passar o mouse */
 footer a {
     color: inherit;
     text-decoration: none;
@@ -384,24 +473,22 @@ footer a:hover {
     color: #fff;
 }
 
-/* As 4 colunas ficam em linha, centralizadas, com espaço entre elas */
 .grade-rodape {
     max-width: 1120px;
     margin: 0 auto;
     display: flex;
-    justify-content: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: flex-start;
-    gap: 64px;
+    gap: 40px;
 }
 
-/* Títulos das colunas (Navegação, Termos...) */
 .grade-rodape h4 {
     color: #fff;
     font-size: 14px;
     margin-bottom: 14px;
 }
 
-/* Listas de links */
 .grade-rodape ul {
     list-style: none;
 }
@@ -411,7 +498,6 @@ footer a:hover {
     margin-bottom: 10px;
 }
 
-/* Texto de descrição da empresa (primeira coluna) */
 .grade-rodape p {
     font-size: 15px;
     max-width: 300px;
@@ -424,13 +510,37 @@ footer a:hover {
     margin-bottom: 10px;
 }
 
-/* Linha de direitos autorais lá embaixo */
 .rodape-inferior {
     max-width: 1120px;
     margin: 32px auto 0;
-    border-top: 1px solid rgba(255, 255, 255, .1);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
     padding-top: 16px;
-    font-size: 10px;
-    color: #7d8277;
+    font-size: 12px;
+    color: #9ba196;
     text-align: center;
+}
+
+
+/* ---------- RESPONSIVIDADE ---------- */
+@media (max-width: 820px) {
+    .navbar {
+        padding: 16px 20px;
+    }
+
+    .links-nav {
+        gap: 16px;
+    }
+
+    .grade {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+
+    .cabecalho h1 {
+        font-size: 32px;
+    }
+
+    .formulario-contato {
+        padding: 20px;
+    }
 }
