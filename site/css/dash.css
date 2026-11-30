@@ -182,8 +182,6 @@ footer img {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    height: 400px;
-    width: 450px;
     background-color: white;
     border: #16281F;
     border-radius: 10px;

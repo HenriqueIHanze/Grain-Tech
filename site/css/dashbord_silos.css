@@ -1,0 +1,179 @@
+.icons.ativo {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.side-nav footer {
+    margin-top: auto;
+}
+
+.principal {
+    font-family: Arial, Helvetica, sans-serif;
+    padding: 10px 20px;
+}
+
+.cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 20px;
+}
+
+.cabecalho p {
+    font-size: 13px;
+    opacity: 0.7;
+}
+
+.cabecalho-direita {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 13px;
+}
+
+.badge-online {
+    background-color: #16281F;
+    color: #D9DDD6;
+    padding: 6px 14px;
+    border-radius: 20px;
+}
+
+
+.abas {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.aba {
+    position: relative;
+    padding: 14px;
+    background-color: #EDE6D0;
+    border: 1px solid #D8CFB5;
+    font-size: 16px;
+    color: #16281F;
+    cursor: pointer;
+}
+
+.aba.ativa {
+    background-color: #FBF8EF;
+    border-top: 3px solid #16281F;
+    font-weight: bold;
+}
+
+.aba-alerta {
+    display: none;
+    position: absolute;
+    top: 6px;
+    right: 8px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background-color: red;
+}
+
+/* ===== Painel ===== */
+.painel {
+    background-color: #FBF8EF;
+    border: 1px solid #16281F;
+    padding: 20px;
+}
+
+.painel h3 {
+    margin-bottom: 16px;
+}
+
+.grade-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+}
+
+/* ===== Card ===== */
+.card-silo {
+    border: 1px solid #A9C79B;
+    border-radius: 6px;
+    background-color: #EAF3E4;
+    color: #16281F;
+}
+
+.card-silo.critico {
+    background-color: #FBEDEA;
+    border-color: #D9857B;
+}
+
+.card-silo.operacional {
+    background-color: #FBF3DC;
+    border-color: #E0BE63;
+}
+
+.card-silo.inoperante {
+    background-color: #EAE7DF;
+    border-color: #BDB8A8;
+}
+
+.card-faixa {
+    min-height: 26px;
+    padding: 6px 10px;
+    font-size: 12px;
+    font-weight: bold;
+    color: #8A2C22;
+}
+
+.card-corpo {
+    display: flex;
+    gap: 12px;
+    padding: 10px 12px 14px;
+}
+
+/* Silo pequeno */
+.mini-silo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.mini-telhado {
+    border-left: 24px solid transparent;
+    border-right: 24px solid transparent;
+    border-bottom: 18px solid #16281F;
+}
+
+.mini-tubo {
+    width: 40px;
+    height: 62px;
+    border: 3px solid #16281F;
+    background-color: #EDE6D0;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+}
+
+.mini-nivel {
+    width: 100%;
+}
+
+.card-info h4 {
+    font-size: 16px;
+}
+
+.card-status {
+    font-size: 12px;
+}
+
+.card-pct {
+    display: block;
+    font-size: 36px;
+    margin-top: 4px;
+}
+
+.card-detalhes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 12px;
+    padding-left: 12px;
+    border-left: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.card-detalhes b {
+    font-size: 15px;
+}

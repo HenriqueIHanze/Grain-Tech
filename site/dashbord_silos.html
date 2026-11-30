@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="./css/dash.css">
+    <link rel="stylesheet" href="./css/dashbord_silos.css">
+    <script src="./js/dashbord_silos.js" defer></script>
+    <title>Silos em operação - GrainTech</title>
+</head>
+
+<body>
+    <main id="main">
+        <div class="side-nav">
+            <div class="titulo">
+                <h1><img src="../img/graintech.png" alt="GrainTech"></h1>
+                <p>Tecnologia que fortalece o campo</p>
+            </div>
+            <div class="options">
+                <div class="icons">
+                    <img src="../img/Icon_dash.svg" alt="">
+                    <a href="dashboard_geral.html">DashBoard</a>
+                </div>
+                <div class="icons ativo">
+                    <img src="../img/Icon_dash.svg" alt="">
+                    <a href="silos_operacao.html">Silos em operação</a>
+                </div>
+                <div class="icons">
+                    <img src="../img/perfil.svg" alt="">
+                    <a href="#">Perfil</a>
+                </div>
+                <div class="icons">
+                    <img src="../img/contato-branco.svg" alt="">
+                    <a href="../siteInstitucional/contato.html">Contato</a>
+                </div>
+                <div class="Sair">
+                    <img src="../img/saida.svg" alt="">
+                    <a href="login.html">Sair</a>
+                </div>
+            </div>
+
+            <footer><img src="../img/icone_branco_HQ 2.svg" alt=""> <br>Mais controle. <br> Menos perdas. <br>Mais resultado.</footer>
+        </div>
+
+        <div class="principal">
+            <div class="cabecalho">
+                <div>
+                    <h2>Silos em operação</h2>
+                    <p>Ocupação atual de cada silo, medida pelos sensores.</p>
+                </div>
+                <div class="cabecalho-direita">
+                    <span class="badge-online" id="badgeOnline"></span>
+                </div>
+            </div>
+
+            <div class="abas">
+                <button class="aba" id="abaTodos" onclick="trocarAba('Todos')">
+                    <span id="textoTodos"></span>
+                    <span class="aba-alerta" id="alertaTodos"></span>
+                </button>
+                <button class="aba" id="abaSoja" onclick="trocarAba('Soja')">
+                    <span id="textoSoja"></span>
+                    <span class="aba-alerta" id="alertaSoja"></span>
+                </button>
+                <button class="aba" id="abaMilho" onclick="trocarAba('Milho')">
+                    <span id="textoMilho"></span>
+                    <span class="aba-alerta" id="alertaMilho"></span>
+                </button>
+                <button class="aba" id="abaArroz" onclick="trocarAba('Arroz')">
+                    <span id="textoArroz"></span>
+                    <span class="aba-alerta" id="alertaArroz"></span>
+                </button>
+            </div>
+
+            <div class="painel">
+                <h3>Ocupação por silo</h3>
+                <div class="grade-cards" id="gradeCards"></div>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>
