@@ -1,14 +1,14 @@
 var express = require("express");
 var router = express.Router();
 
-var aquarioController = require("../controllers/aquarioController");
+var siloController = require("../controllers/siloController");
 
-router.get("/:empresaId", function (req, res) {
-  aquarioController.buscarAquariosPorEmpresa(req, res);
+router.get("/:idEmpresa", function (req, res) {
+  siloController.buscarSilosPorEmpresa(req, res);
 });
 
-router.post("/cadastrar", function (req, res) {
-  aquarioController.cadastrar(req, res);
-})
+router.put("/status/:idSilo", function (req, res) {
+  siloController.alterarStatus(req, res);
+});
 
 module.exports = router;
