@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="./css/dash.css">
     <link rel="stylesheet" href="./css/dashbord_silos.css">
+    <script src="./js/sessao.js" defer></script>
     <script src="./js/dashbord_silos.js" defer></script>
     <title>Silos em operação - GrainTech</title>
 </head>
@@ -18,13 +19,14 @@
                 <p>Tecnologia que fortalece o campo</p>
             </div>
             <div class="options">
+                <p class="secao-menu">GERAL</p>
                 <div class="icons">
                     <img src="../img/Icon_dash.svg" alt="">
                     <a href="dashboard_geral.html">DashBoard</a>
                 </div>
                 <div class="icons ativo">
                     <img src="../img/Icon_dash.svg" alt="">
-                    <a href="silos_operacao.html">Silos em operação</a>
+                    <a href="dashbord_silos.html">Silos em operação</a>
                 </div>
                 <div class="icons">
                     <img src="../img/perfil.svg" alt="">
@@ -34,22 +36,28 @@
                     <img src="../img/contato-branco.svg" alt="">
                     <a href="../siteInstitucional/contato.html">Contato</a>
                 </div>
-                <div class="Sair">
-                    <img src="../img/saida.svg" alt="">
-                    <a href="login.html">Sair</a>
-                </div>
+
+                <p class="secao-menu">POR SILO</p>
+                <div class="lista-silos" id="listaSilosMenu"></div>
             </div>
 
-            <footer><img src="../img/icone_branco_HQ 2.svg" alt=""> <br>Mais controle. <br> Menos perdas. <br>Mais resultado.</footer>
+            <div class="Sair">
+                <img src="../img/saida.svg" alt="">
+                <a href="#" onclick="limparSessao()">Sair</a>
+            </div>
+            <footer><img src="../img/icone_branco_HQ 2.svg" alt=""> <br>Mais controle. <br> Menos perdas. <br>Mais
+                resultado.</footer>
         </div>
 
         <div class="principal">
             <div class="cabecalho">
                 <div>
                     <h2>Silos em operação</h2>
-                    <p>Ocupação atual de cada silo, medida pelos sensores.</p>
+                    <p>Olá, <span id="b_usuario"></span>! Ocupação de cada silo pela última leitura do sensor · <span
+                            id="dataHoje"></span></p>
                 </div>
                 <div class="cabecalho-direita">
+                    <span>Última leitura: <span id="ultimaLeitura"></span></span>
                     <span class="badge-online" id="badgeOnline"></span>
                 </div>
             </div>
@@ -74,11 +82,37 @@
             </div>
 
             <div class="painel">
-                <h3>Ocupação por silo</h3>
-                <div class="grade-cards" id="gradeCards"></div>
+                <div class="painel-topo">
+                    <h3>Ocupação por silo</h3>
+                    <input class="busca" id="buscaSilo" type="text" placeholder="Buscar por silo..."
+                        oninput="buscarSilo()">
+                </div>
+
+                <div class="painel-paginas">
+                    <button class="seta" id="paginaAnterior" onclick="trocarPagina(-1)">‹</button>
+                    <div class="grade-cards" id="gradeCards"></div>
+                    <button class="seta" id="paginaProxima" onclick="trocarPagina(1)">›</button>
+                </div>
+
+                <div class="paginacao">
+                    <span id="bolinhasPagina"></span>
+                    <span id="textoPagina"></span>
+                </div>
             </div>
         </div>
     </main>
+
+    <div class="fundo-popup" id="popupInoperante">
+        <div class="popup">
+            <p id="popupTitulo"></p>
+            <input type="text" id="motivoInoperante" placeholder="Ex: Limpeza do silo">
+            <div class="popup-botoes">
+                <button class="botao-cancelar" onclick="fecharPopup()">Cancelar</button>
+                <button class="botao-confirmar" id="botaoConfirmar" onclick="confirmarInoperante()"></button>
+            </div>
+        </div>
+    </div>
+    
 </body>
 
 </html>
