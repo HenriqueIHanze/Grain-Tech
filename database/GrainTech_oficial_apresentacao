@@ -1,6 +1,6 @@
 CREATE DATABASE GrainTech;
-
 USE GrainTech;
+
 -- ===================================
 -- EMPRESAS
 -- ===================================
@@ -30,17 +30,15 @@ CREATE TABLE usuarios (
     documento_cpf VARCHAR(3) NOT NULL,
     cpf VARCHAR (11) NOT NULL,
     senha_hash VARCHAR(255) NOT NULL,
-    cargo VARCHAR(20) NOT NULL DEFAULT 'Operador',
     data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
     data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uk_email (email),
     UNIQUE KEY uk_cpf (cpf),
     fk_empresas INT NOT NULL,
-    CONSTRAINT chk_cargo CHECK (cargo IN ('Admin', 'Gestor', 'Operador')),
-	  CONSTRAINT chk_documento_cpf CHECK (documento_cpf IN ('CPF')),
+        CONSTRAINT chk_documento_cpf CHECK (documento_cpf IN ('CPF')),
     CONSTRAINT chk_tamanho_cpf CHECK (
     (documento_cpf = 'CPF' AND CHAR_LENGTH(cpf) <= 11)),
-	CONSTRAINT cfk_usuarios_empresa FOREIGN KEY (fk_empresas) REFERENCES empresas (id_empresa)
+      CONSTRAINT cfk_usuarios_empresa FOREIGN KEY (fk_empresas) REFERENCES empresas (id_empresa)
 );
 
 -- ===================================
@@ -58,7 +56,7 @@ CREATE TABLE propriedades (
     data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP,
      fk_empresas INT NOT NULL,
     CONSTRAINT chk_tipo_conectividade CHECK (tipo_conectividade IN ('4G', 'LoRaWAN', 'Satelite')),
-	CONSTRAINT cfk_propriedade_empresa FOREIGN KEY (fk_empresas) REFERENCES empresas (id_empresa)
+      CONSTRAINT cfk_propriedade_empresa FOREIGN KEY (fk_empresas) REFERENCES empresas (id_empresa)
 );
 
 -- ===================================
@@ -74,6 +72,17 @@ CREATE TABLE graos (
 );
 
 -- ===================================
+-- PROPRIEDADES_GRAOS (Relaciona propriedades a múltiplos grãos selecionados no cadastro do site)
+-- ===================================
+CREATE TABLE propriedades_graos (
+    id_propriedade_grao INT AUTO_INCREMENT PRIMARY KEY,
+    fk_propriedades INT NOT NULL,
+    fk_graos INT NOT NULL,
+    CONSTRAINT fk_prop_grao_propriedade FOREIGN KEY (fk_propriedades) REFERENCES propriedades (id_propriedade),
+    CONSTRAINT fk_prop_grao_graos FOREIGN KEY (fk_graos) REFERENCES graos (id_grao)
+);
+
+-- ===================================
 -- COTACOES_MERCADO (corrigida — parâmetros de cálculo, não vendas)
 -- ===================================
 CREATE TABLE cotacoes_mercado (
@@ -86,7 +95,7 @@ CREATE TABLE cotacoes_mercado (
     data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uk_grao_data (fk_graos, data_cotacao),
     fk_graos INT NOT NULL,
-	CONSTRAINT cfk_cotacoes_graos FOREIGN KEY (fk_graos) REFERENCES graos (id_grao)
+      CONSTRAINT cfk_cotacoes_graos FOREIGN KEY (fk_graos) REFERENCES graos (id_grao)
 );
 
 -- ===================================
@@ -105,11 +114,11 @@ CREATE TABLE silo (
     data_instalacao DATETIME DEFAULT CURRENT_TIMESTAMP,
     data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
     data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-	fk_graos INT NOT NULL,
-	fk_propriedades INT NOT NULL,
+      fk_graos INT NOT NULL,
+      fk_propriedades INT NOT NULL,
     CONSTRAINT chk_status_silo CHECK (status IN ('Ativo', 'Inativo', 'Manutencao')),
-	CONSTRAINT cfk_silos_Graos FOREIGN KEY (fk_graos) REFERENCES graos (id_grao),
-	CONSTRAINT cfk_silos_propriedades FOREIGN KEY (fk_propriedades) REFERENCES propriedades (id_propriedade)
+      CONSTRAINT cfk_silos_Graos FOREIGN KEY (fk_graos) REFERENCES graos (id_grao),
+      CONSTRAINT cfk_silos_propriedades FOREIGN KEY (fk_propriedades) REFERENCES propriedades (id_propriedade)
 );
 
 -- ===================================
@@ -125,7 +134,7 @@ CREATE TABLE leituras_sensor (
     data_hora DATETIME DEFAULT CURRENT_TIMESTAMP,
     fk_silos INT NOT NULL,
     CONSTRAINT chk_nivel_ocupacao CHECK (nivel_ocupacao IN ('Baixo', 'Medio', 'Alto', 'Ultrapassado')),
-	CONSTRAINT cfk_leituras_silos FOREIGN KEY (fk_silos) REFERENCES silo (id_silo)
+      CONSTRAINT cfk_leituras_silos FOREIGN KEY (fk_silos) REFERENCES silo (id_silo)
 );
 
 -- ===================================
@@ -138,48 +147,34 @@ CREATE TABLE operacoes (
     data_hora DATETIME DEFAULT CURRENT_TIMESTAMP,
     fk_silos INT NOT NULL,
     CONSTRAINT chk_tipo_operacao CHECK (tipo_operacao IN ('Entrada', 'Saida')),
-	CONSTRAINT cfk_operacoes_Silos FOREIGN KEY (fk_silos) REFERENCES silo (id_silo)
+      CONSTRAINT cfk_operacoes_Silos FOREIGN KEY (fk_silos) REFERENCES silo (id_silo)
 );
 
--- ===================================
--- PLANOS
--- Valores atualizados conforme a nova decisão de negócio
--- (taxa de setup parcial + mensalidade cobrindo hardware e software).
--- ===================================
-CREATE TABLE planos (
-    id_plano INT AUTO_INCREMENT PRIMARY KEY,
-    nome_plano VARCHAR(20) NOT NULL,
-    faixa_min_silos INT NOT NULL,
-    faixa_max_silos INT,
-    taxa_setup DECIMAL(8,2) NOT NULL,
-    mensalidade_silo DECIMAL(8,2) NOT NULL,
-    prazo_minimo_meses INT NOT NULL,
-    data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT chk_nome_plano CHECK (nome_plano IN ('Individual', 'Operacao', 'Enterprise'))
+-- =====================================
+-- ALERTAS (Tipos de Alerta e notificações da dashboard)
+-- =====================================
+CREATE TABLE alertas (
+    id_alerta INT AUTO_INCREMENT PRIMARY KEY,
+    titulo VARCHAR(45) NOT NULL,
+    mensagem VARCHAR(100),
+    notificacao_nivel VARCHAR(20) NOT NULL,
+    CONSTRAINT chk_tipo_nivel CHECK (notificacao_nivel IN ('Estável', 'Atenção', 'Crítico'))
 );
-
--- ===================================
--- CONTRATOS
--- Inclui forma_pagamento e dia_vencimento (João Vitor), cobrindo
--- a cobrança recorrente do plano contratado.
--- ===================================
-CREATE TABLE contratos (
-    id_contrato INT AUTO_INCREMENT PRIMARY KEY,
-    data_inicio DATE NOT NULL,
-    data_fim_fidelidade DATE NOT NULL,
-    forma_pagamento VARCHAR(15) NOT NULL DEFAULT 'Boleto',
-    dia_vencimento CHAR(2) NOT NULL DEFAULT '10',
-    status VARCHAR(10) DEFAULT 'Ativo',
-    data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    fk_empresas INT NOT NULL,
-    fk_planos INT NOT NULL,
-    CONSTRAINT chk_status_contrato CHECK (status IN ('Ativo', 'Cancelado', 'Suspenso')),
-    CONSTRAINT chk_forma_pagamento CHECK (forma_pagamento IN ('Boleto', 'PIX', 'Cartao')),
-    CONSTRAINT chk_dia_vencimento CHECK (dia_vencimento IN ('01','05','08','10','15','20','25','30')),
-	CONSTRAINT cfk_contratos_empresa FOREIGN KEY (fk_empresas) REFERENCES empresas (id_empresa),
-	CONSTRAINT cfk_contratos_planos FOREIGN KEY (fk_planos) REFERENCES planos (id_plano)
+-- ========================================
+-- SILOS_ALERTAS (um silo pode ter diferentes alertas ao decorrer do tempo e 1 alerta pode estar em vários silos)
+-- ========================================
+CREATE TABLE silos_alertas (
+    id_silos_alertas INT PRIMARY KEY AUTO_INCREMENT,
+    fk_silos INT NOT NULL,
+    fk_alertas INT NOT NULL,
+    fk_leituras_sensor INT,
+    fk_operacoes INT,
+    data_hora DATETIME DEFAULT CURRENT_TIMESTAMP,
+    status_alertas VARCHAR(20) DEFAULT 'Ativo',
+    CONSTRAINT fk_silo_alerta_silo FOREIGN KEY (fk_silos) REFERENCES silo (id_silo) ON DELETE CASCADE,
+    CONSTRAINT fk_silo_alerta_alerta FOREIGN KEY (fk_alertas) REFERENCES alertas (id_alerta) ON DELETE CASCADE,
+    CONSTRAINT fk_silo_alerta_leitura FOREIGN KEY (fk_leituras_sensor) REFERENCES leituras_sensor (id_leitura) ON DELETE SET NULL,
+    CONSTRAINT fk_silo_alerta_operacao FOREIGN KEY (fk_operacoes) REFERENCES operacoes (id_operacao) ON DELETE SET NULL
 );
 
 -- ===================================
@@ -192,7 +187,7 @@ CREATE TABLE ganho_financeiro (
     perda_evitada_reais DECIMAL(12,2) NOT NULL,
     data_simulacao DATETIME DEFAULT CURRENT_TIMESTAMP,
     fk_silos INT NOT NULL,
-	CONSTRAINT cfk__financeiro_silos FOREIGN KEY (fk_silos) REFERENCES silo (id_silo)
+      CONSTRAINT cfk__financeiro_silos FOREIGN KEY (fk_silos) REFERENCES silo (id_silo)
 );
 
 -- Inserçoes
@@ -218,14 +213,6 @@ INSERT INTO cotacoes_mercado (id_cotacao, fk_graos, preco_saca, icms_percentual,
 (6, 4, 98.00, 7.00, 1.20, '2026-09-01');
 
 -- ===================================
--- PLANOS
--- ===================================
-INSERT INTO planos (id_plano, nome_plano, faixa_min_silos, faixa_max_silos, taxa_setup, mensalidade_silo, prazo_minimo_meses) VALUES
-(1, 'Individual', 1, 9, 1800.00, 350.00, 12),
-(2, 'Operacao', 10, 49, 1300.00, 280.00, 24),
-(3, 'Enterprise', 50, NULL, 0.00, 200.00, 36);
-
--- ===================================
 -- EMPRESAS
 -- ===================================
 INSERT INTO empresas (id_empresa, razao_social, documento_cnpj, cnpj, inscricao_estadual_produtor, telefone, email_contato) VALUES
@@ -238,13 +225,13 @@ INSERT INTO empresas (id_empresa, razao_social, documento_cnpj, cnpj, inscricao_
 -- ===================================
 -- USUARIOS
 -- ===================================
-INSERT INTO usuarios (id_usuario, fk_empresas, nome, email, documento_cpf, cpf, senha_hash, cargo) VALUES
-(1, 1, 'João Pereira', 'joao.pereira@email.com', 'CPF', '67891012131', 'hash_temp_1', 'Admin'),
-(2, 2, 'Ana Souza', 'ana.souza@cerradoagro.com.br', 'CPF', '56789101213', 'hash_temp_2', 'Admin'),
-(3, 2, 'Pedro Lima', 'pedro.lima@cerradoagro.com.br', 'CPF', '45678910123', 'hash_temp_3', 'Operador'),
-(4, 3, 'Carlos Menezes', 'carlos.menezes@valeverde.com.br', 'CPF', '34567891012', 'hash_temp_4', 'Gestor'),
-(5, 4, 'Marcos Silva', 'marcos.silva@email.com', 'CPF', '23456789101', 'hash_temp_5', 'Operador'),
-(6, 5, 'Fernanda Lima', 'fernanda.lima@coamo.com.br', 'CPF', '12345678910', 'hash_temp_6', 'Admin');
+INSERT INTO usuarios (id_usuario, fk_empresas, nome, email, documento_cpf, cpf, senha_hash) VALUES
+(1, 1, 'João Pereira', 'joao.pereira@email.com', 'CPF', '67891012131', 'hash_temp_1'),
+(2, 2, 'Ana Souza', 'ana.souza@cerradoagro.com.br', 'CPF', '56789101213', 'hash_temp_2'),
+(3, 2, 'Pedro Lima', 'pedro.lima@cerradoagro.com.br', 'CPF', '45678910123', 'hash_temp_3'),
+(4, 3, 'Carlos Menezes', 'carlos.menezes@valeverde.com.br', 'CPF', '34567891012', 'hash_temp_4'),
+(5, 4, 'Marcos Silva', 'marcos.silva@email.com', 'CPF', '23456789101', 'hash_temp_5'),
+(6, 5, 'Fernanda Lima', 'fernanda.lima@coamo.com.br', 'CPF', '12345678910', 'hash_temp_6');
 
 -- ===================================
 -- PROPRIEDADES
@@ -255,6 +242,21 @@ INSERT INTO propriedades (id_propriedade, fk_empresas, nome_propriedade, enderec
 (3, 3, 'UA Vale Verde I', 'Rodovia RS-135, km 22', 'Passo Fundo', 'RS', 2, '4G'),
 (4, 4, 'Fazenda Santa Marta', 'Rodovia PR-180, km 12', 'Campo Mourão', 'PR', 1, '4G'),
 (5, 5, 'UA Coamo Campo Mourão', 'Av. Presidente Kennedy, 1200', 'Campo Mourão', 'PR', 2, '4G');
+
+-- ====================================
+-- PROPRIEDADES_GRAOS 
+-- ====================================
+INSERT INTO propriedades_graos (id_propriedade_grao, fk_propriedades, fk_graos) VALUES
+(1, 1, 1), 
+(2, 1, 2),
+(3, 2, 1), 
+(4, 2, 2),
+(5, 2, 4),
+(6, 3, 1),
+(7, 3, 3),
+(8, 4, 2),
+(9, 5, 1), 
+(10, 5, 3);
 
 -- ===================================
 -- SILOS
@@ -302,14 +304,22 @@ INSERT INTO operacoes (id_operacao, fk_silos, tipo_operacao, quantidade_ton, dat
 (10, 10, 'Saida', 15.00, '2026-09-02 13:00:00');
 
 -- ===================================
--- CONTRATOS
+-- ALERTAS
 -- ===================================
-INSERT INTO contratos (id_contrato, fk_empresas, fk_planos, data_inicio, data_fim_fidelidade, forma_pagamento, dia_vencimento, status) VALUES
-(1, 1, 1, '2026-01-15', '2027-01-15', 'PIX', '10', 'Ativo'),
-(2, 2, 2, '2026-01-10', '2028-01-10', 'Boleto', '05', 'Ativo'),
-(3, 3, 1, '2026-03-05', '2027-03-05', 'Cartao', '15', 'Ativo'),
-(4, 4, 1, '2026-02-01', '2027-02-01', 'Boleto', '20', 'Cancelado'),
-(5, 5, 3, '2026-01-20', '2029-01-20', 'PIX', '01', 'Ativo');
+INSERT INTO alertas (id_alerta, titulo, mensagem, notificacao_nivel) VALUES
+(1, 'Entrada Registrada', 'Recebimento de carga de grãos registrado com sucesso.', 'Estável'),
+(2, 'Entrada Registrada', 'O nível de ocupação está moderado.', 'Estável'),
+(3, 'Alerta Alto', 'O nível de ocupação atingiu patamar elevado.', 'Atenção'),
+(4, 'Alerta Ultrapassado', 'O nível de ocupação ultrapassou o limite seguro. Verifique a capacidade!', 'Crítico'),
+(5, 'Saida Registrada', 'Retirada de grãos registrada com sucesso.', 'Estável');
+
+-- =====================================
+-- SILOS_ALERTAS
+-- =====================================
+INSERT INTO silos_alertas (fk_silos, fk_alertas, fk_leituras_sensor, fk_operacoes, status_alertas) VALUES
+(1, 1, NULL, 1, NULL),
+(2, 4, 7, NULL, NULL),
+(1, 5, NULL, 2, NULL);
 
 -- ===================================
 -- GANHO_FINANCEIRO
@@ -330,9 +340,8 @@ WHERE documento_cnpj = 'CNPJ'
 ORDER BY razao_social ASC;
 
 -- 2) Usuários com cargo Admin, nome e cargo concatenados
-SELECT CONCAT(nome, ' (', cargo, ')') AS usuario_admin
-FROM usuarios
-WHERE cargo = 'Admin'
+SELECT u.nome, u.cpf, u.fk_empresas, e.razao_social
+FROM usuarios AS u JOIN empresas AS e ON u.fk_empresas = e.id_empresa
 ORDER BY nome ASC;
 
 -- 3) Propriedades com mais de 1 silo, tratando conectividade ausente com IFNULL
@@ -373,28 +382,40 @@ FROM cotacoes_mercado
 WHERE fk_graos = 1
 ORDER BY data_cotacao ASC;
 
--- 9) Contratos ativos com pagamento por PIX
-SELECT fk_empresas, forma_pagamento, dia_vencimento, status
-FROM contratos
-WHERE status = 'Ativo' AND forma_pagamento = 'PIX'
-ORDER BY dia_vencimento ASC;
-
--- 10) Planos, tratando faixa_max_silos NULL (Enterprise)
-SELECT nome_plano,
-       CONCAT(faixa_min_silos, ' a ', IFNULL(faixa_max_silos, 'sem limite')) AS faixa_silos,
-       mensalidade_silo,
-       prazo_minimo_meses
-FROM planos
-ORDER BY faixa_min_silos ASC;
-
--- 11) Simulações de ganho financeiro acima de R$60.000
+-- 9) Simulações de ganho financeiro acima de R$60.000
 SELECT CONCAT('Silo ', fk_silos, ': R$ ', perda_evitada_reais, ' evitados') AS resumo
 FROM ganho_financeiro
 WHERE perda_evitada_reais > 60000.00
 ORDER BY perda_evitada_reais DESC;
 
--- 12) Propriedades cujo nome contém "Fazenda"
+-- 10) Propriedades cujo nome contém "Fazenda"
 SELECT nome_propriedade, cidade, uf
 FROM propriedades
 WHERE nome_propriedade LIKE 'Fazenda%'
 ORDER BY nome_propriedade ASC;
+
+
+-- SELECT PARA OS SILOS ATIVOS E EM MANUTENÇÃO
+CREATE VIEW silos_manutencao AS
+SELECT nome_silo, status, capacidade_max_ton
+FROM silo
+WHERE status != 'Ativo'
+ORDER BY status ASC;
+
+--  ======================================================================================
+CREATE VIEW silos_manutencao AS
+SELECT s.nome_silo, l.distancia_lida_m, CASE WHEN l.distancia_lida_m < 100 THEN 'Manutenção' 
+ELSE 'Ativo' END AS 'Status dos silo' , l.data_hora FROM leituras_sensor l 
+JOIN silo s ON l.fk_silos = s.id_silo;
+-- =======================================================================================
+
+-- SELECT PARA OS SILOS CRÍTICOS, ALTO E BAIXO
+CREATE VIEW silos_critico AS
+SELECT fk_silos, nivel_ocupacao, distancia_lida_m, data_hora
+FROM leituras_sensor
+WHERE nivel_ocupacao IN ('Alto', 'Ultrapassado')
+ORDER BY data_hora DESC;
+
+-- SELECT MELHOR ÉPOCA PARA VENDER AS SACAS O QUANTO QUE ESTÁ O VALOR 
+
+-- SELECT QUANTIDADE TOTAIS DE SILOS
