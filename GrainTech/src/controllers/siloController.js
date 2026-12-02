@@ -11,27 +11,25 @@ function buscarSilosPorEmpresa(req, res) {
     }
   }).catch(function (erro) {
     console.log(erro);
-    console.log("Houve um erro ao buscar os aquarios: ", erro.sqlMessage);
+    console.log("Houve um erro ao buscar os silos: ", erro.sqlMessage);
     res.status(500).json(erro.sqlMessage);
   });
 }
 
-
 function alterarStatus(req, res) {
-  var idSilo =req.params.idSilo;
+  var idSilo = req.params.idSilo;
   var status = req.body.statusServer;
   var motivo = req.body.motivoServer;
 
-  if (status != "Ativo" && status != "Manutenção" && status != "Inativo") {
-    res.status(400).send("Status inválido!");
+  if (status != "Ativo" && status != "Manutencao" && status != "Inativo") {
+    res.status(400).send("status inválido!");
   } else if (status != "Ativo" && (motivo == undefined || motivo == "")) {
-    res.status(400).send("Motivo está undefined!");
+    res.status(400).send("motivo está undefined!");
   } else {
-
 
     siloModel.alterarStatus(idSilo, status, motivo)
       .then((resultado) => {
-        res.status(201).json(resultado);
+        res.status(200).json(resultado);
       }
       ).catch((erro) => {
         console.log(erro);

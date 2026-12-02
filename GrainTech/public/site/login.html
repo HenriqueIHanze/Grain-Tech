@@ -17,7 +17,7 @@
       <a href="../siteInstitucional/inicio.html" class="btn-saida"><img src="../img/saida.svg">Sair</a>
     </div>
 
-    <!-- Lado esquerdo -->
+
     <section class="boas-vindas">
       <h1>Bem-Vindo a</h1>
       <img class="logo-grande" src="../img/graintech.png" alt="GrainTech">
@@ -64,23 +64,53 @@
 
 <script>
 
+  // Login ligado ao banco: envia email e senha para a API (/usuarios/autenticar)
   function conferir() {
 
     let campo_email = email_campo.value;
     let campo_senha = senha_campo.value;
-    let email = "admin123@sptech.school";
-    let senha = "senha.123";
 
-    if (campo_email != email) {
-
-      alert("Email inválido");
-    } else if (campo_senha != senha) {
-
-      alert("Senha inválida");
-    } else if (email == campo_email && senha == campo_senha) {
-
-      window.location.href = "dashboard_geral.html";
+    if (campo_email == "" || campo_senha == "") {
+      alert("Preencha email e senha");
+      return;
     }
+
+    fetch("/usuarios/autenticar", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        emailServer: campo_email,
+        senhaServer: campo_senha
+      })
+    }).then(function (resposta) {
+
+      if (resposta.ok) {
+
+        resposta.json().then(json => {
+          console.log(json);
+
+          sessionStorage.EMAIL_USUARIO = json.email;
+          sessionStorage.NOME_USUARIO = json.nome;
+          sessionStorage.ID_USUARIO = json.id;
+          sessionStorage.ID_EMPRESA = json.empresaId;
+
+          window.location.href = "dashboard_geral.html";
+        });
+
+      } else {
+
+        resposta.text().then(texto => {
+          console.error(texto);
+          alert(texto);
+        });
+      }
+
+    }).catch(function (erro) {
+      console.log(erro);
+      alert("Não foi possível conectar com o servidor");
+    });
 
   }
 </script>

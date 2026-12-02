@@ -36,9 +36,6 @@
                 <hr>
                 <div class="dois_campos">
                     <div class="campo">
-                        <input id="ipt_cep" type="text" placeholder="CEP" />
-                    </div>
-                    <div class="campo">
                         <input id="ipt_cidade" type="text" placeholder="Cidade" />
                     </div>
                 </div>
@@ -64,7 +61,7 @@
                         <option value="3">Arroz</option>
                     </select>
                 </div>
-                <button class="confirmar">
+                <button class="confirmar" onclick="cadastrar()">
                     Criar Conta
                 </button>
                 <div class="troca">
@@ -79,3 +76,68 @@
 </body>
 
 </html>
+
+<script>
+    // Sem os dados da tela 1, volta para ela
+    if (sessionStorage.CAD_EMAIL == undefined) {
+        window.location.href = "cadastro.html";
+    }
+
+    function cadastrar() {
+        let cidade = ipt_cidade.value.trim();
+        let rua = ipt_rua.value.trim();
+        let bairro = ipt_bairro.value.trim();
+        let uf = ipt_uf.value.trim().toUpperCase();
+        let qtd_silos = Number(ipt_qtd_silos.value);
+        let id_grao = grao.value;
+
+        if (cidade == "" || rua == "" || bairro == "") {
+            alert("Preencha todos os campos");
+        } else if (uf.length != 2) {
+            alert("A UF precisa ter 2 letras (ex: MT)");
+        } else if (!(qtd_silos > 0) || qtd_silos > 50) {
+            alert("Informe uma quantidade de silos entre 1 e 50");
+        } else if (grao.selectedIndex == 0) {
+            alert("Escolha o grão que você produz");
+        } else {
+
+            fetch("/usuarios/cadastrar", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    nomeServer: sessionStorage.CAD_NOME,
+                    cpfServer: sessionStorage.CAD_CPF,
+                    emailServer: sessionStorage.CAD_EMAIL,
+                    senhaServer: sessionStorage.CAD_SENHA,
+                    razaoSocialServer: sessionStorage.CAD_RAZAO_SOCIAL,
+                    cnpjServer: sessionStorage.CAD_CNPJ,
+                    cidadeServer: cidade,
+                    ruaServer: rua,
+                    bairroServer: bairro,
+                    ufServer: uf,
+                    qtdSilosServer: qtd_silos,
+                    graoServer: id_grao
+                })
+            }).then(function (resposta) {
+
+                if (resposta.ok) {
+                    sessionStorage.clear();
+                    alert("Conta criada com sucesso! Faça seu login.");
+                    window.location.href = "login.html";
+                } else {
+                    resposta.text().then(texto => {
+                        console.error(texto);
+                        alert("Erro ao cadastrar: " + texto);
+                    });
+                }
+
+            }).catch(function (erro) {
+                console.log(erro);
+                alert("Não foi possível conectar com o servidor");
+            });
+        }
+    }
+
+</script>

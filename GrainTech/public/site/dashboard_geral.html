@@ -1,14 +1,16 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" href="./css/dash.css">
     <link rel="stylesheet" href="./css/dashbord_silos.css">
+    <link rel="stylesheet" href="../css/suporte.css">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script src="./js/sessao.js" defer></script>
     <script src="./js/Dash.js" defer></script>
+    <script type="module" src="../js/suporte.js"></script>
     <title>DashBoard - GrainTech</title>
 </head>
 
@@ -37,6 +39,10 @@
                     <img src="../img/contato-branco.svg" alt="">
                     <a href="../siteInstitucional/contato.html">Contato</a>
                 </div>
+                <div class="icons">
+                    <img src="../img/contato-branco.svg" alt="">
+                    <a href="#" onclick="openModalSuporte()">Suporte</a>
+                </div>
 
                 <p class="secao-menu">POR SILO</p>
                 <div class="lista-silos" id="listaSilosMenu"></div>
@@ -46,8 +52,7 @@
                 <img src="../img/saida.svg" alt="">
                 <a href="#" onclick="limparSessao()">Sair</a>
             </div>
-            <footer><img src="../img/icone_branco_HQ 2.svg" alt=""> <br>Mais controle. <br> Menos perdas. <br>Mais
-                resultado.</footer>
+            <footer>Mais controle. <br> Menos perdas. <br>Mais resultado.</footer>
         </div>
 
         <div class="principal">
@@ -60,17 +65,15 @@
                     <span class="badge-online" id="badgeOnline"></span>
                     <span>Última leitura: <span id="ultimaLeitura"></span></span>
                 </div>
-
-
             </div>
 
             <div class="conteudo-dash">
                 <div class="coluna-esquerda">
 
+                    <!-- KPIs -->
                     <div class="kpi-principal">
                         <div class="kpi">
-                            <p class="kpi-titulo"><span class="bolinha" id="corCondicao"></span> Condição Operacional
-                            </p>
+                            <p class="kpi-titulo"><span class="bolinha" id="corCondicao"></span> Condição Operacional</p>
                             <strong class="kpi-valor" id="condicaoOperacional"></strong>
                             <p class="kpi-apoio" id="condicaoTexto"></p>
                         </div>
@@ -92,6 +95,7 @@
                         </div>
                     </div>
 
+                    <!-- Grafico de linha: ocupacao do silo com sensor, em tempo real -->
                     <div class="evolucao-silo">
                         <div class="Titulo">
                             <div class="Indicadores">
@@ -107,6 +111,7 @@
 
                 </div>
 
+                <!-- Painel lateral: silos criticos -->
                 <div class="alerta">
                     <div class="alerta-topo">
                         <p class="alerta-secao"><span class="bolinha branca"></span> SILOS CRÍTICOS</p>
@@ -114,8 +119,7 @@
                     </div>
 
                     <h3 id="siloNome"></h3>
-                    <p class="alerta-pct"><span id="siloPct"></span> de ocupação · limite recomendado: <span
-                            id="limiteTexto"></span></p>
+                    <p class="alerta-pct"><span id="siloPct"></span> de ocupação · limite recomendado: <span id="limiteTexto"></span></p>
                     <p class="alerta-texto">Verifique a capacidade disponível antes de autorizar novas entradas.</p>
 
                     <div class="alerta-divisao">
@@ -145,12 +149,14 @@
                     </div>
                     <div class="lista-preventivo" id="listaPreventivo"></div>
 
-                    <a class="botao-gerenciar" href="dashbord_silos.html">Gerenciar <span id="siloNomeBotao"></span>
-                        ›</a>
+                    <a class="botao-gerenciar" href="dashbord_silos.html">Gerenciar <span id="siloNomeBotao"></span> ›</a>
                 </div>
             </div>
         </div>
     </main>
+
+    <!-- Modal de suporte (preenchido pelo ../js/suporte.js) -->
+    <div id="modal-suporte"></div>
 </body>
 
 </html>

@@ -1,6 +1,5 @@
 var usuarioModel = require("../models/usuarioModel");
 var empresaModel = require("../models/empresaModel");
-var propriedadeModel = require("../models/propriedadeModel");
 var siloModel = require("../models/siloModel");
 
 function autenticar(req, res) {
@@ -55,7 +54,6 @@ function cadastrar(req, res) {
     var razaoSocial = req.body.razaoSocialServer;
     var cnpj = req.body.cnpjServer;
     // Tela 2
-    var cep = req.body.cep.server;
     var cidade = req.body.cidadeServer;
     var rua = req.body.ruaServer;
     var bairro = req.body.bairroServer;
@@ -86,7 +84,7 @@ function cadastrar(req, res) {
         res.status(400).send("Escolha o grão que você produz");
     } else {
 
-        var endereco = `${rua}, ${bairro} - CEP ${cep}`;
+        var endereco = `${rua} - ${bairro}`;
         var nomePropriedade = `Propriedade ${cidade}`;
 
         // Passe os valores como parâmetro e vá para o arquivo usuarioModel.js

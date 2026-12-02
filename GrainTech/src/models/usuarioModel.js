@@ -2,10 +2,11 @@ var database = require("../database/config")
 
 function autenticar(email, senha) {
     console.log("ACESSEI O USUARIO MODEL \n \n\t\t >> Se aqui der erro de 'Error: connect ECONNREFUSED',\n \t\t >> verifique suas credenciais de acesso ao banco\n \t\t >> e se o servidor de seu BD está rodando corretamente. \n\n function entrar(): ", email)
+    // A senha é comparada com SHA2, do mesmo jeito que foi gravada no cadastro
     var instrucaoSql = `
         SELECT id_usuario AS id, nome, email, fk_empresas AS empresaId
         FROM usuarios
-        WHERE email = '${email}' AND senha = '${senha}';
+        WHERE email = '${email}' AND senha_hash = SHA2('${senha}', 256);
     `;
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
     return database.executar(instrucaoSql);
@@ -18,8 +19,8 @@ function cadastrar(nome, email, cpf, senha, fkEmpresa) {
     // Insira exatamente a query do banco aqui, lembrando da nomenclatura exata nos valores
     //  e na ordem de inserção dos dados.
     var instrucaoSql = `
-        INSERT INTO usuarios (nome, email, documento_cpf, cpf, senha, fk_empresas)
-        VALUES ('${nome}', '${email}', 'CPF', '${cpf}', '${senha}', ${fkEmpresa});
+        INSERT INTO usuarios (nome, email, documento_cpf, cpf, senha_hash, fk_empresas)
+        VALUES ('${nome}', '${email}', 'CPF', '${cpf}', SHA2('${senha}', 256), ${fkEmpresa});
     `;
     console.log("Executando a instrução SQL: \n" + instrucaoSql);
     return database.executar(instrucaoSql);

@@ -36,6 +36,15 @@
                 <p>
                     Crie sua conta e evite desperdícios na sua safra.</p>
                 <hr>
+                <!-- Sprint 3: dados da empresa (o banco exige fk_empresas no usuário) -->
+                <div class="dois_campos">
+                    <div class="campo">
+                        <input id="ipt_razao_social" type="text" placeholder="Razão Social" />
+                    </div>
+                    <div class="campo">
+                        <input id="ipt_cnpj" type="text" placeholder="CNPJ" />
+                    </div>
+                </div>
                 <div class="campo">
                     <input id="ipt_nome" type="text" placeholder="Nome Completo" />
                 </div>
@@ -46,15 +55,15 @@
                     <input id="ipt_email" type="text" placeholder="Email" />
                 </div>
                 <div class="campo">
-                    <input id="ipt_senha" type="text" placeholder="Senha" />
+                    <input id="ipt_senha" type="password" placeholder="Senha" />
                 </div>
                 <div class="campo">
-                    <input id="ipt_confsenha" type="text" placeholder="Confirmar Senha" />
+                    <input id="ipt_confsenha" type="password" placeholder="Confirmar Senha" />
                 </div>
                 <div class="troca">
                     <button>-</button>
                     <p>1 / 2</p>
-                    <button onclick="window.location.href='cadastro2.html'">-></button>
+                    <button onclick="avancar()">-></button>
                 </div>
             </div>
         </div>
@@ -64,3 +73,47 @@
 </body>
 
 </html>
+
+<script>
+    // Volta os valores se o usuário voltar da tela 2 para a tela 1
+    ipt_razao_social.value = sessionStorage.CAD_RAZAO_SOCIAL || "";
+    ipt_cnpj.value = sessionStorage.CAD_CNPJ || "";
+    ipt_nome.value = sessionStorage.CAD_NOME || "";
+    ipt_cpf.value = sessionStorage.CAD_CPF || "";
+    ipt_email.value = sessionStorage.CAD_EMAIL || "";
+
+    // Valida a tela 1, guarda no sessionStorage e vai para a tela 2.
+    // O envio para a API acontece só no "Criar Conta" do cadastro2.html
+    function avancar() {
+        let razao_social = ipt_razao_social.value.trim();
+        let cnpj = ipt_cnpj.value.replace(/\D/g, "");
+        let nome = ipt_nome.value.trim();
+        let cpf = ipt_cpf.value.replace(/\D/g, "");
+        let email = ipt_email.value.trim();
+        let senha = ipt_senha.value;
+        let confsenha = ipt_confsenha.value;
+
+        if (razao_social == "" || nome == "" || email == "" || senha == "") {
+            alert("Preencha todos os campos");
+        } else if (cnpj.length != 14) {
+            alert("O CNPJ precisa ter 14 números");
+        } else if (cpf.length != 11) {
+            alert("O CPF precisa ter 11 números");
+        } else if (email.indexOf("@") == -1 || email.indexOf(".") == -1) {
+            alert("Email inválido");
+        } else if (senha.length < 6) {
+            alert("A senha precisa ter pelo menos 6 caracteres");
+        } else if (senha != confsenha) {
+            alert("As senhas não são iguais");
+        } else {
+            sessionStorage.CAD_RAZAO_SOCIAL = razao_social;
+            sessionStorage.CAD_CNPJ = cnpj;
+            sessionStorage.CAD_NOME = nome;
+            sessionStorage.CAD_CPF = cpf;
+            sessionStorage.CAD_EMAIL = email;
+            sessionStorage.CAD_SENHA = senha;
+
+            window.location.href = "cadastro2.html";
+        }
+    }
+</script>
