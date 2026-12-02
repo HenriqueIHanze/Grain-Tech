@@ -591,3 +591,38 @@ footer {
     background-color: #FFFFFF;
     color: #9E2B22;
 }
+
+.principal-dash {
+    display: flex;
+    flex-direction: column;
+    height: calc(100vh - 20px);
+}
+
+.principal-dash .conteudo-dash {
+    flex: 1;
+    min-height: 0;
+}
+
+.principal-dash .evolucao-silo {
+    flex: 1;
+    height: auto;
+    min-height: 340px;
+}
+
+.principal-dash .alerta {
+    align-self: stretch;
+    position: static;
+    overflow-y: auto;
+}
+
+.principal-dash .botao-gerenciar {
+    margin-top: auto;
+}
+
+.principal-dash .coluna-esquerda {
+    min-height: 0;
+}
+
+.principal-dash .canvas-caixa {
+    overflow: hidden;
+}

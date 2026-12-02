@@ -55,7 +55,7 @@
             <footer>Mais controle. <br> Menos perdas. <br>Mais resultado.</footer>
         </div>
 
-        <div class="principal">
+        <div class="principal principal-dash">
             <div class="cabecalho">
                 <div>
                     <h2>Olá, <span id="b_usuario">ADM</span>!</h2>
@@ -73,7 +73,7 @@
                     <!-- KPIs -->
                     <div class="kpi-principal">
                         <div class="kpi">
-                            <p class="kpi-titulo"><span class="bolinha" id="corCondicao"></span> Condição Operacional</p>
+                            <p class="kpi-titulo"><span class="bolinha" id="corCondicao"></span> Silos críticos</p>
                             <strong class="kpi-valor" id="condicaoOperacional"></strong>
                             <p class="kpi-apoio" id="condicaoTexto"></p>
                         </div>
@@ -111,45 +111,19 @@
 
                 </div>
 
-                <!-- Painel lateral: silos criticos -->
                 <div class="alerta">
                     <div class="alerta-topo">
                         <p class="alerta-secao"><span class="bolinha branca"></span> SILOS CRÍTICOS</p>
-                        <span class="alerta-qtd" id="qtdCriticos"></span>
                     </div>
-
-                    <h3 id="siloNome"></h3>
-                    <p class="alerta-pct"><span id="siloPct"></span> de ocupação · limite recomendado: <span id="limiteTexto"></span></p>
-                    <p class="alerta-texto">Verifique a capacidade disponível antes de autorizar novas entradas.</p>
+                    <p class="alerta-texto">Ocupação a partir de <span id="limiteTexto"></span>. Verifique a capacidade disponível antes de autorizar novas entradas.</p>
+                    <div class="lista-preventivo" id="listaCriticos"></div>
 
                     <div class="alerta-divisao">
-                        <span>DETALHAMENTO CRÍTICO</span>
-                    </div>
-
-                    <div class="Alerta_Silo">
-                        <div class="Alerta_Silo-linha">
-                            <span><span class="bolinha" id="siloCor"></span> <b id="siloNomeCard"></b></span>
-                            <span class="status" id="siloStatus"></span>
-                        </div>
-                        <div class="Alerta_Silo-linha">
-                            <span><span id="siloArm"></span> / <span id="siloCap"></span></span>
-                            <span>Restam <span id="siloLivre"></span></span>
-                        </div>
-                        <div class="kpi-barra clara">
-                            <div class="silo-nivel" id="siloNivel"></div>
-                        </div>
-                        <div class="Alerta_Silo-linha pequeno">
-                            <span>Alertado hoje, <span id="siloHora"></span></span>
-                            <a href="dashbord_silos.html">Ver silo →</a>
-                        </div>
-                    </div>
-
-                    <div class="alerta-divisao">
-                        <span>MONITORAMENTO PREVENTIVO (PRÓXIMOS DO LIMITE)</span>
+                        <span>EM OBSERVAÇÃO (PRÓXIMOS DO LIMITE)</span>
                     </div>
                     <div class="lista-preventivo" id="listaPreventivo"></div>
 
-                    <a class="botao-gerenciar" href="dashbord_silos.html">Gerenciar <span id="siloNomeBotao"></span> ›</a>
+                    <a class="botao-gerenciar" href="dashbord_silos.html">Gerenciar silos ›</a>
                 </div>
             </div>
         </div>

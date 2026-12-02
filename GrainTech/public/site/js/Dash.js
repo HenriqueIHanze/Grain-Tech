@@ -122,27 +122,20 @@ function mostrarKpis() {
   badgeOnline.innerHTML = online + " / " + silos.length + " silos online";
   ultimaLeitura.innerHTML = ultima_leitura;
 
-  // Condição operacional
-  let condicao = "";
+  // Primeira KPI: quantidade de silos críticos (os ids continuam os da antiga "Condição Operacional")
+  let condicao = criticos + " de " + online + " silos";
   let texto = "";
   let cor = "";
 
   if (criticos == 0) {
-    condicao = "Favorável";
-    texto = "Operação estável · Silos em condições adequadas para comercialização";
+    texto = "Nenhum silo ativo com ocupação a partir de " + LIMITE_CRITICO + "%";
     cor = "#6B8F71";
-  } else if (criticos <= online / 2) {
-    condicao = "Atenção";
-    texto = criticos + " silo(s) acima de " + LIMITE_CRITICO + "% · Verifique antes de novas entradas";
-    cor = "#D9A02B";
   } else {
-    condicao = "Crítica";
-    texto = "A maioria dos silos está acima de " + LIMITE_CRITICO + "% · Ação imediata recomendada";
+    texto = "Ocupação a partir de " + LIMITE_CRITICO + "% · Verifique antes de novas entradas";
     cor = "#B83A2E";
   }
 
   condicaoOperacional.innerHTML = condicao;
-  condicaoOperacional.style.color = cor;
   corCondicao.style.backgroundColor = cor;
   condicaoTexto.innerHTML = texto;
 
@@ -161,12 +154,6 @@ function mostrarKpis() {
   barraComercializacao.style.width = (comercializacao / total_silos) * 100 + "%";
 }
 
-
-// ===== Grafico de linha: ocupação do silo com sensor (tempo real) =====
-// O gráfico é construído com três funções (mesmo padrão do web-data-viz):
-// 1. obterDadosGrafico -> Traz as últimas leituras do banco para montar o gráfico da primeira vez
-// 2. plotarGrafico -> Monta o gráfico com os dados trazidos e exibe em tela
-// 3. atualizarGrafico -> A cada 2 segundos busca a última leitura e move o gráfico
 const ctx_evolucao = document.getElementById('Evolucao');
 let proximaAtualizacao;
 
@@ -198,13 +185,11 @@ function obterDadosGrafico(silo) {
 
 function plotarGrafico(resposta, silo) {
 
-  // Criando estrutura para plotar gráfico - labels
   let labels = [];
   let dados_silo = [];
   let limite_critico = [];
   let limite_ideal = [];
 
-  // Inserindo valores recebidos em estrutura para plotar o gráfico
   for (let i = 0; i < resposta.length; i++) {
     let registro = resposta[i];
     labels.push(registro.momento_grafico);
@@ -316,77 +301,66 @@ function atualizarGrafico(silo, dados, myChart) {
 }
 
 
-// ===== Painel de silos críticos =====
-let siloNivel = document.getElementById("siloNivel");
-let siloNome = document.getElementById("siloNome");
-let siloStatus = document.getElementById("siloStatus");
-let siloPct = document.getElementById("siloPct");
-let siloCap = document.getElementById("siloCap");
-let siloArm = document.getElementById("siloArm");
-
+// ===== Painel vermelho: silos críticos =====
+// Lista TODOS os silos ativos a partir do LIMITE_CRITICO, do mais cheio para o menos cheio
 function atualizarSilo() {
-  let criticos = 0;
-  let posicao = -1;
-  let maior = 0;
+  let criticos = [];
 
-  // Procura o silo com maior ocupação entre os críticos
   for (let i = 0; i < silos.length; i++) {
     let porcentagem = (silos[i].armazenado / silos[i].capacidade) * 100;
 
     if (silos[i].inoperante == false && porcentagem >= LIMITE_CRITICO) {
-      criticos++;
-      if (porcentagem > maior) {
-        maior = porcentagem;
-        posicao = i;
-      }
+      criticos.push({ silo: silos[i], porcentagem: porcentagem });
     }
   }
 
-  qtdCriticos.innerHTML = criticos + " crítico(s)";
+  // Ordena do mais cheio para o mais vazio
+  criticos.sort((a, b) => b.porcentagem - a.porcentagem);
+
   limiteTexto.innerHTML = LIMITE_CRITICO + "%";
 
-  if (posicao == -1) {
-    // Limpa o painel (a tela atualiza sozinha, então não pode sobrar o silo anterior)
-    siloNome.innerHTML = "Nenhum silo crítico";
-    siloNomeCard.innerHTML = "-";
-    siloNomeBotao.innerHTML = "silos";
-    siloCor.style.backgroundColor = "transparent";
-    siloPct.innerHTML = "0%";
-    siloStatus.innerHTML = "SEM ALERTA";
-    siloArm.innerHTML = "-";
-    siloCap.innerHTML = "-";
-    siloLivre.innerHTML = "-";
-    siloHora.innerHTML = "-";
-    siloNivel.style.width = "0%";
-    return;
+  let lista = "";
+
+  for (let i = 0; i < criticos.length; i++) {
+    let silo = criticos[i].silo;
+    let porcentagem = criticos[i].porcentagem;
+    let livre = silo.capacidade - silo.armazenado;
+
+    lista += `
+      <div class="Alerta_Silo">
+        <div class="Alerta_Silo-linha">
+          <span><span class="bolinha" style="background-color: ${coresGrao[silo.grao]};"></span> <b>${silo.nome} · ${silo.grao}</b></span>
+          <span class="status">CRÍTICO · ${porcentagem.toFixed(0)}%</span>
+        </div>
+        <div class="Alerta_Silo-linha">
+          <span>${formatadorNumero.format(silo.armazenado)} / ${formatadorNumero.format(silo.capacidade)} t</span>
+          <span>Restam ${formatadorNumero.format(livre)} t</span>
+        </div>
+        <div class="kpi-barra clara">
+          <div class="silo-nivel" style="width: ${porcentagem}%;"></div>
+        </div>
+        <div class="Alerta_Silo-linha pequeno">
+          <span>Última leitura: ${silo.hora}</span>
+          <a href="dashbord_silos.html">Ver silo →</a>
+        </div>
+      </div>`;
   }
 
-  let silo = silos[posicao];
-  let nome = silo.nome + " · " + silo.grao;
-  let livre = silo.capacidade - silo.armazenado;
+  if (lista == "") {
+    lista = `<p class="alerta-texto">Nenhum silo crítico no momento.</p>`;
+  }
 
-  siloNome.innerHTML = nome;
-  siloNomeCard.innerHTML = nome;
-  siloNomeBotao.innerHTML = nome;
-  siloCor.style.backgroundColor = coresGrao[silo.grao];
-  siloPct.innerHTML = maior.toFixed(0) + "%";
-  siloStatus.innerHTML = "CRÍTICO · " + maior.toFixed(0) + "%";
-  siloArm.innerHTML = formatadorNumero.format(silo.armazenado) + " t";
-  siloCap.innerHTML = formatadorNumero.format(silo.capacidade) + " t";
-  siloLivre.innerHTML = formatadorNumero.format(livre) + " t";
-  siloHora.innerHTML = silo.hora; // hora da última leitura do sensor
-
-  siloNivel.style.width = maior + "%";
+  listaCriticos.innerHTML = lista;
 }
 
-// Silos mais perto do limite (sem contar os críticos e os inoperantes)
+// Silos em observação: ativos, a partir do LIMITE_IDEAL e abaixo do LIMITE_CRITICO
 function mostrarPreventivo() {
   let proximos = [];
 
   for (let i = 0; i < silos.length; i++) {
     let porcentagem = (silos[i].armazenado / silos[i].capacidade) * 100;
 
-    if (silos[i].inoperante == false && porcentagem < LIMITE_CRITICO) {
+    if (silos[i].inoperante == false && porcentagem >= LIMITE_IDEAL && porcentagem < LIMITE_CRITICO) {
       proximos.push({ silo: silos[i], porcentagem: porcentagem });
     }
   }
@@ -396,7 +370,7 @@ function mostrarPreventivo() {
 
   let lista = "";
 
-  for (let i = 0; i < proximos.length && i < 3; i++) {
+  for (let i = 0; i < proximos.length; i++) {
     let silo = proximos[i].silo;
     let porcentagem = proximos[i].porcentagem;
     let margem = LIMITE_CRITICO - porcentagem;
@@ -418,7 +392,7 @@ function mostrarPreventivo() {
   }
 
   if (lista == "") {
-    lista = `<p class="alerta-texto">Nenhum silo ativo abaixo do limite.</p>`;
+    lista = `<p class="alerta-texto">Nenhum silo em observação (entre ${LIMITE_IDEAL}% e ${LIMITE_CRITICO}%).</p>`;
   }
 
   listaPreventivo.innerHTML = lista;

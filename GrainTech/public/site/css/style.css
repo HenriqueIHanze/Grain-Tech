@@ -184,6 +184,28 @@ place p {
     background-color: transparent;
 }
 
+/* Sprint 3: campos da empresa no cadastro.html (mesmo estilo dos outros) */
+#ipt_razao_social {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    padding: 0 16px;
+    box-sizing: border-box;
+    background-color: transparent;
+}
+
+#ipt_cnpj {
+    width: 100%;
+    height: 100%;
+    border: none;
+    outline: none;
+    padding: 0 16px;
+    box-sizing: border-box;
+    background-color: transparent;
+}
+
+
 #ipt_cidade {
     width: 100%;
     height: 100%;

@@ -29,7 +29,10 @@ async function createTicket(req, res) {
         ? description.trim()
         : "Sem descrição adicional.";
 
-    const dominio = process.env.JIRA_HOST;
+    
+    const dominio = String(process.env.JIRA_HOST || "")
+      .replace(/^https?:\/\//, "")
+      .replace(/\/+$/, "");
     const emailJira = process.env.JIRA_EMAIL;
     const tokenJira = process.env.JIRA_API_TOKEN;
     const projectKeyJira = process.env.JIRA_PROJECT_KEY;
@@ -92,7 +95,8 @@ async function createTicket(req, res) {
       body: JSON.stringify(payload),
     });
 
-    const data = await response.json();
+    
+    const data = await response.json().catch(() => ({}));
 
     if (!response.ok) {
       return res.status(response.status).json({
@@ -109,7 +113,7 @@ async function createTicket(req, res) {
         id: data.id,
         key: data.key,
         reporterEmail: cleanEmail,
-        url: `${dominio}/browse/${data.key}`,
+        url: `https://${dominio}/browse/${data.key}`,
       },
     });
   } catch (error) {
