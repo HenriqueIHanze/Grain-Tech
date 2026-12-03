@@ -157,33 +157,40 @@ function mostrarKpis() {
 }
 
 
-// ===== Grafico de linha: ocupação do silo com sensor (tempo real) =====
+// ===== Grafico de linha: ocupação dos silos ATIVOS da empresa (tempo real) =====
 // O gráfico é construído com três funções (mesmo padrão do web-data-viz):
-// 1. obterDadosGrafico -> Traz as últimas leituras do banco para montar o gráfico da primeira vez
-// 2. plotarGrafico -> Monta o gráfico com os dados trazidos e exibe em tela
-// 3. atualizarGrafico -> A cada 2 segundos busca a última leitura e move o gráfico
+// 1. obterDadosGrafico -> Traz as últimas leituras de cada silo do banco para montar o gráfico da primeira vez
+// 2. plotarGrafico -> Monta o gráfico com os dados trazidos e exibe em tela (uma linha por silo)
+// 3. atualizarGrafico -> A cada 2 segundos confere se chegou leitura nova e, se chegou, redesenha as linhas
 const ctx_evolucao = document.getElementById('Evolucao');
 let proximaAtualizacao;
 
-function obterDadosGrafico(silo) {
+// Cores das linhas: cada silo ganha uma cor (silos com o mesmo grão não ficam iguais)
+const coresSilos = ['#D9A02B', '#3A7CA5', '#6B8F71', '#8E5572', '#C46A2F', '#4A4E69', '#2A9D8F', '#9C6644'];
 
-  siloGrafico.innerHTML = silo.nome + " · " + silo.grao;
+// id_leitura mais recente já desenhado no gráfico
+let ultima_leitura_grafico = 0;
+
+function obterDadosGrafico() {
+
+  siloGrafico.innerHTML = "silos ativos";
 
   if (proximaAtualizacao != undefined) {
     clearTimeout(proximaAtualizacao);
   }
 
-  fetch(`/medidas/ultimas/${silo.id}`, { cache: 'no-store' }).then(function (response) {
+  fetch(`/medidas/ultimas/${idEmpresa}`, { cache: 'no-store' }).then(function (response) {
     if (response.status == 200) {
       response.json().then(function (resposta) {
         console.log(`Dados recebidos: ${JSON.stringify(resposta)}`);
-        resposta.reverse();
 
-        plotarGrafico(resposta, silo);
+        plotarGrafico(resposta);
       });
     } else {
-      console.error('Nenhum dado encontrado ou erro na API');
-      plotarGrafico([], silo);
+      // 204 = a empresa ainda não tem leituras | 500 = erro no SQL (veja o terminal do node)
+      console.error(`Gráfico sem dados: a rota /medidas/ultimas/${idEmpresa} respondeu ${response.status}`);
+      siloGrafico.innerHTML = "sem leituras";
+      plotarGrafico([]);
     }
   })
     .catch(function (error) {
@@ -191,48 +198,90 @@ function obterDadosGrafico(silo) {
     });
 }
 
-function plotarGrafico(resposta, silo) {
-
-  // Criando estrutura para plotar gráfico - labels
+// Transforma as leituras (de vários silos) na estrutura do Chart.js:
+// labels = horários das capturas; um dataset por silo, com null onde aquele silo não tem leitura no horário
+function montarDados(resposta) {
   let labels = [];
-  let dados_silo = [];
+  let datas = [];
   let limite_critico = [];
   let limite_ideal = [];
 
-  // Inserindo valores recebidos em estrutura para plotar o gráfico
+  // Horários, na ordem em que vieram do banco (do mais antigo para o mais novo), sem repetir
+  // A comparação usa data_hora (data + hora), pois o mesmo horário pode aparecer em dias diferentes
   for (let i = 0; i < resposta.length; i++) {
-    let registro = resposta[i];
-    labels.push(registro.momento_grafico);
-    dados_silo.push(Number(registro.porcentagem));
-    limite_critico.push(LIMITE_CRITICO);
-    limite_ideal.push(LIMITE_IDEAL);
+    if (datas.indexOf(resposta[i].data_hora) == -1) {
+      datas.push(resposta[i].data_hora);
+      labels.push(resposta[i].momento_grafico);
+      limite_critico.push(LIMITE_CRITICO);
+      limite_ideal.push(LIMITE_IDEAL);
+    }
   }
 
-  let dados = {
-    labels: labels,
-    datasets: [{
-      label: silo.nome + ' · ' + silo.grao,
-      data: dados_silo,
-      borderWidth: 2,
-      borderColor: coresGrao[silo.grao],
-      backgroundColor: coresGrao[silo.grao],
-      tension: 0.1
-    }, {
-      label: 'Limite recomendado',
-      data: limite_critico,
-      borderColor: '#B83A2E',
-      borderWidth: 1.5,
-      borderDash: [6, 6],
-      pointRadius: 0
-    }, {
-      label: 'Faixa ideal de comercialização',
-      data: limite_ideal,
-      borderColor: '#6B8F71',
-      borderWidth: 1.5,
-      borderDash: [3, 4],
-      pointRadius: 0
-    }]
-  };
+  let datasets = [];
+
+  // Uma linha para cada silo ATIVO da empresa que tem leitura (silo em manutenção não aparece)
+  for (let i = 0; i < silos.length; i++) {
+    if (silos[i].inoperante == true) {
+      continue;
+    }
+
+    let dados_silo = [];
+    let tem_leitura = false;
+
+    for (let j = 0; j < labels.length; j++) {
+      dados_silo.push(null);
+    }
+
+    for (let j = 0; j < resposta.length; j++) {
+      let registro = resposta[j];
+
+      if (registro.fk_silos == silos[i].id) {
+        dados_silo[datas.indexOf(registro.data_hora)] = Number(registro.porcentagem);
+        tem_leitura = true;
+
+        if (registro.id_leitura > ultima_leitura_grafico) {
+          ultima_leitura_grafico = registro.id_leitura;
+        }
+      }
+    }
+
+    if (tem_leitura) {
+      let cor = coresSilos[i % coresSilos.length];
+
+      datasets.push({
+        label: silos[i].nome + ' · ' + silos[i].grao,
+        data: dados_silo,
+        borderWidth: 2,
+        borderColor: cor,
+        backgroundColor: cor,
+        spanGaps: true,
+        tension: 0.1
+      });
+    }
+  }
+
+  datasets.push({
+    label: 'Limite recomendado',
+    data: limite_critico,
+    borderColor: '#B83A2E',
+    borderWidth: 1.5,
+    borderDash: [6, 6],
+    pointRadius: 0
+  }, {
+    label: 'Faixa ideal de comercialização',
+    data: limite_ideal,
+    borderColor: '#6B8F71',
+    borderWidth: 1.5,
+    borderDash: [3, 4],
+    pointRadius: 0
+  });
+
+  return { labels: labels, datasets: datasets };
+}
+
+function plotarGrafico(resposta) {
+
+  let dados = montarDados(resposta);
 
   let myChart = new Chart(ctx_evolucao, {
     type: 'line',
@@ -269,44 +318,44 @@ function plotarGrafico(resposta, silo) {
     }
   });
 
-  proximaAtualizacao = setTimeout(() => atualizarGrafico(silo, dados, myChart), INTERVALO_ATUALIZACAO);
+  proximaAtualizacao = setTimeout(() => atualizarGrafico(myChart), INTERVALO_ATUALIZACAO);
 }
 
-function atualizarGrafico(silo, dados, myChart) {
+function atualizarGrafico(myChart) {
 
-  fetch(`/medidas/tempo-real/${silo.id}`, { cache: 'no-store' }).then(function (response) {
+  fetch(`/medidas/tempo-real/${idEmpresa}`, { cache: 'no-store' }).then(function (response) {
     if (response.status == 200) {
       response.json().then(function (novoRegistro) {
 
-        if (novoRegistro[0].momento_grafico == dados.labels[dados.labels.length - 1]) {
+        if (novoRegistro[0].id_leitura == null || novoRegistro[0].id_leitura <= ultima_leitura_grafico) {
           console.log("Como não há dados novos para captura, o gráfico não atualizará.");
+          proximaAtualizacao = setTimeout(() => atualizarGrafico(myChart), INTERVALO_ATUALIZACAO);
         } else {
-          // Mantém no máximo 7 pontos: tira o mais antigo antes de incluir o novo
-          if (dados.labels.length >= 7) {
-            dados.labels.shift();
-            dados.datasets[0].data.shift();
-            dados.datasets[1].data.shift();
-            dados.datasets[2].data.shift();
-          }
+          // Chegou leitura nova: busca de novo as últimas de cada silo e redesenha as linhas
+          fetch(`/medidas/ultimas/${idEmpresa}`, { cache: 'no-store' }).then(function (resposta) {
+            if (resposta.status == 200) {
+              return resposta.json();
+            }
+            return [];
+          }).then(function (leituras) {
+            myChart.data = montarDados(leituras);
+            myChart.update();
 
-          dados.labels.push(novoRegistro[0].momento_grafico);
-          dados.datasets[0].data.push(Number(novoRegistro[0].porcentagem));
-          dados.datasets[1].data.push(LIMITE_CRITICO);
-          dados.datasets[2].data.push(LIMITE_IDEAL);
-
-          myChart.update();
+            proximaAtualizacao = setTimeout(() => atualizarGrafico(myChart), INTERVALO_ATUALIZACAO);
+          }).catch(function (error) {
+            console.error(`Erro na obtenção dos dados p/ gráfico: ${error.message}`);
+            proximaAtualizacao = setTimeout(() => atualizarGrafico(myChart), INTERVALO_ATUALIZACAO);
+          });
         }
-
-        proximaAtualizacao = setTimeout(() => atualizarGrafico(silo, dados, myChart), INTERVALO_ATUALIZACAO);
       });
     } else {
       console.error('Nenhum dado encontrado ou erro na API');
-      proximaAtualizacao = setTimeout(() => atualizarGrafico(silo, dados, myChart), INTERVALO_ATUALIZACAO);
+      proximaAtualizacao = setTimeout(() => atualizarGrafico(myChart), INTERVALO_ATUALIZACAO);
     }
   })
     .catch(function (error) {
       console.error(`Erro na obtenção dos dados p/ gráfico: ${error.message}`);
-      proximaAtualizacao = setTimeout(() => atualizarGrafico(silo, dados, myChart), INTERVALO_ATUALIZACAO);
+      proximaAtualizacao = setTimeout(() => atualizarGrafico(myChart), INTERVALO_ATUALIZACAO);
     });
 }
 
@@ -429,25 +478,14 @@ function atualizarTela() {
 }
 
 // Primeira carga: busca os silos, desenha a tela e monta o gráfico
-// do primeiro silo ativo (o que tem o sensor)
+// com as últimas leituras de todos os silos da empresa
 obterSilos().then(function () {
   mostrarMenuSilos();
   mostrarKpis();
   atualizarSilo();
   mostrarPreventivo();
 
-  let silo_sensor = null;
-  for (let i = 0; i < silos.length; i++) {
-    if (silos[i].inoperante == false && silo_sensor == null) {
-      silo_sensor = silos[i];
-    }
-  }
-
-  if (silo_sensor != null) {
-    obterDadosGrafico(silo_sensor);
-  } else {
-    siloGrafico.innerHTML = "nenhum silo ativo";
-  }
+  obterDadosGrafico();
 
   setTimeout(atualizarTela, INTERVALO_ATUALIZACAO);
 });

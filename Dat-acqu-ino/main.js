@@ -48,21 +48,26 @@ const serial = async (
 
     // processa os dados recebidos do Arduino
     arduino.pipe(new serialport.ReadlineParser({ delimiter: '\r\n' })).on('data', async (data) => {
-        console.log(data);  
+        console.log(data);
         const Distancia_Livre = parseInt(data);
 
         // armazena os valores dos sensores nos arrays correspondentes
-       valoresDistanciaLivre.push(Distancia_Livre);
+        valoresDistanciaLivre.push(Distancia_Livre);
 
         // insere os dados no banco de dados (se habilitado)
         if (HABILITAR_OPERACAO_INSERIR) {
 
             // este insert irá inserir os dados na tabela "medida"
-            await poolBancoDados.execute(
-                'INSERT INTO leituras_sensor (distancia_lida_m, fk_silos) VALUES (?, ?)',
-                [Distancia_Livre, 1]
-            );
-            console.log("valores inseridos no banco: " + Distancia_Livre);
+
+            for (let contador = 1; contador < array.length; contador++) {
+                let numero = Number(((Math.random() * 4) + 1).toFixed())
+                await poolBancoDados.execute(
+                    'INSERT INTO leituras_sensor (distancia_lida_m, fk_silos) VALUES (?, ?)',
+                    [(Distancia_Livre * numero), contador]
+                );
+                console.log("valores inseridos no banco: " + (Distancia_Livre * numero));
+
+            }
 
         }
 
@@ -76,7 +81,7 @@ const serial = async (
 
 // função para criar e configurar o servidor web
 const servidor = (
-   valoresDistanciaLivre
+    valoresDistanciaLivre
 ) => {
     const app = express();
 
@@ -101,7 +106,7 @@ const servidor = (
 // função principal assíncrona para iniciar a comunicação serial e o servidor web
 (async () => {
     // arrays para armazenar os valores dos sensores
-   const valoresDistanciaLivre = [];
+    const valoresDistanciaLivre = [];
 
     // inicia a comunicação serial
     await serial(
@@ -110,6 +115,6 @@ const servidor = (
 
     // inicia o servidor web
     servidor(
-      valoresDistanciaLivre
+        valoresDistanciaLivre
     );
 })();
