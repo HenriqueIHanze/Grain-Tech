@@ -6,6 +6,11 @@ function buscarUltimasMedidas(req, res) {
 
     var idSilo = req.params.idSilo;
 
+    // O id vai direto no SQL: só aceita número
+    if (!/^[0-9]+$/.test(idSilo)) {
+        return res.status(400).send("idSilo inválido!");
+    }
+
     console.log(`Recuperando as ultimas ${limite_linhas} medidas`);
 
     medidaModel.buscarUltimasMedidas(idSilo, limite_linhas).then(function (resultado) {
@@ -25,6 +30,11 @@ function buscarUltimasMedidas(req, res) {
 function buscarMedidasEmTempoReal(req, res) {
 
     var idSilo = req.params.idSilo;
+
+    // O id vai direto no SQL: só aceita número
+    if (!/^[0-9]+$/.test(idSilo)) {
+        return res.status(400).send("idSilo inválido!");
+    }
 
     console.log(`Recuperando medidas em tempo real`);
 

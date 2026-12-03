@@ -1,10 +1,12 @@
+// Contato do site institucional: cria um "lead" (possível cliente) no Jira.
+// Usa as mesmas credenciais do helpdesk (.env). Rota: POST /contato
 async function criarContato(req, res) {
   const data = req.body;
   const nomeLead = data.nomeLead;
   const emailLead = data.emailLead;
   const empresa = data.empresa;
-  const qtdTanques = data.qtdTanques;
-  const mensagem = data.mensagem;
+  const qtdSilos = data.qtdSilos || "Não informado";
+  const mensagem = data.mensagem || "Sem mensagem.";
 
   if (nomeLead == undefined || emailLead == undefined || empresa == undefined) {
     return res.status(400).send("Campos obrigatórios undefined.");
@@ -29,22 +31,24 @@ async function criarContato(req, res) {
   }
 
   const projectKeyJira = process.env.JIRA_PROJECT_KEY;
-  const dominio = process.env.JIRA_HOST;
+  // Aceita o JIRA_HOST com ou sem "https://" e "/" no fim (igual ao helpdeskController)
+  const dominio = String(process.env.JIRA_HOST || "")
+    .replace(/^https?:\/\//, "")
+    .replace(/\/+$/, "");
   const emailJira = process.env.JIRA_EMAIL;
   const tokenJira = process.env.JIRA_API_TOKEN;
   const issuetypeId = process.env.JIRA_DEFAULT_ISSUE_TYPE_ID_LEAD;
 
-  // https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-events-get
+  // Se o id do tipo não estiver no .env, usa o nome "Tarefa"
+  const issuetype = issuetypeId ? { id: String(issuetypeId) } : { name: "Tarefa" };
 
+  // https://developer.atlassian.com/cloud/jira/platform/rest/v3/api-group-issues/#api-rest-api-3-issue-post
   const bodyData = {
     fields: {
       project: {
         key: projectKeyJira,
       },
-      issuetype: {
-        id: issuetypeId,
-        name: "Tarefa",
-      },
+      issuetype: issuetype,
       summary: `Novo Lead: ${nomeLead} - ${empresa}`,
       labels: ["lead", "site"],
       description: {
@@ -56,7 +60,7 @@ async function criarContato(req, res) {
             content: [
               {
                 type: "text",
-                text: `Nome: ${nomeLead}\nE-mail: ${emailLead}\nEmpresa: ${empresa}\nQuantidade de Tanques: ${qtdTanques}\n\nMensagem:\n${mensagem}`,
+                text: `Nome: ${nomeLead}\nE-mail: ${emailLead}\nEmpresa: ${empresa}\nQuantidade de silos: ${qtdSilos}\n\nMensagem:\n${mensagem}`,
               },
             ],
           },
@@ -65,24 +69,33 @@ async function criarContato(req, res) {
     },
   };
 
-  await fetch(`https://${dominio}/rest/api/3/issue`, {
-    method: "POST",
-    headers: {
-      Authorization: `Basic ${Buffer.from(`${emailJira}:${tokenJira}`).toString(
-        "base64",
-      )}`,
-      Accept: "application/json",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(bodyData),
-  })
-    .then((response) => {
-      console.log(`Response: ${response.status} ${response.statusText}`);
-      res.status(201).send("Entrou em contato com sucesso!");
-      return response.text();
-    })
-    .then((text) => console.log(text))
-    .catch((err) => console.error(err));
+  try {
+    const response = await fetch(`https://${dominio}/rest/api/3/issue`, {
+      method: "POST",
+      headers: {
+        Authorization: `Basic ${Buffer.from(`${emailJira}:${tokenJira}`).toString(
+          "base64",
+        )}`,
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(bodyData),
+    });
+
+    const texto = await response.text();
+    console.log(`Response: ${response.status} ${response.statusText}`);
+    console.log(texto);
+
+    // Só responde sucesso se o Jira criou o card de verdade
+    if (!response.ok) {
+      return res.status(response.status).send("O Jira recusou o contato: " + texto);
+    }
+
+    return res.status(201).send("Entrou em contato com sucesso!");
+  } catch (err) {
+    console.error(err);
+    return res.status(500).send("Não foi possível falar com o Jira.");
+  }
 }
 
 module.exports = {

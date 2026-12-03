@@ -22,7 +22,7 @@ const modal = `
             type="email"
             id="iptEmail"
             name="iptEmail"
-            placeholder="Ex: voce@email.com"
+            placeholder="Ex: graintech@suporte.com"
             required
           />
           <p class="suporte-erro" id="erroEmail"></p>

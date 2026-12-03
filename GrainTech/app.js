@@ -21,6 +21,7 @@ var medidasRouter = require("./src/routes/medidas");
 var silosRouter = require("./src/routes/silos");
 var empresasRouter = require("./src/routes/empresas");
 var helpDeskRouter = require("./src/routes/helpdesk");
+var contatoRouter = require("./src/routes/contato");
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -34,6 +35,7 @@ app.use("/medidas", medidasRouter);
 app.use("/silos", silosRouter);
 app.use("/empresas", empresasRouter);
 app.use("/helpdesk", helpDeskRouter);
+app.use("/contato", contatoRouter);
 
 app.listen(PORTA_APP, function () {
     console.log(`

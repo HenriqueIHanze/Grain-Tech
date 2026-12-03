@@ -39,20 +39,20 @@
                 <!-- Sprint 3: dados da empresa (o banco exige fk_empresas no usuário) -->
                 <div class="dois_campos">
                     <div class="campo">
-                        <input id="ipt_razao_social" type="text" placeholder="Razão Social" />
+                        <input id="ipt_razao_social" type="text" maxlength="150" placeholder="Razão Social" />
                     </div>
                     <div class="campo">
-                        <input id="ipt_cnpj" type="text" placeholder="CNPJ" />
+                        <input id="ipt_cnpj" type="text" maxlength="18" placeholder="CNPJ" />
                     </div>
                 </div>
                 <div class="campo">
-                    <input id="ipt_nome" type="text" placeholder="Nome Completo" />
+                    <input id="ipt_nome" type="text" maxlength="100" placeholder="Nome Completo" />
                 </div>
                 <div class="campo">
-                    <input id="ipt_cpf" type="text" placeholder="CPF" />
+                    <input id="ipt_cpf" type="text" maxlength="14" placeholder="CPF" />
                 </div>
                 <div class="campo">
-                    <input id="ipt_email" type="text" placeholder="Email" />
+                    <input id="ipt_email" type="email" maxlength="100" placeholder="Email" />
                 </div>
                 <div class="campo">
                     <input id="ipt_senha" type="password" placeholder="Senha" />
@@ -93,27 +93,46 @@
         let senha = ipt_senha.value;
         let confsenha = ipt_confsenha.value;
 
+        // Mesmas regras da API (usuarioController.cadastrar), para o erro aparecer já na tela 1
         if (razao_social == "" || nome == "" || email == "" || senha == "") {
             alert("Preencha todos os campos");
+        } else if (razao_social.length < 2) {
+            alert("A razão social precisa ter pelo menos 2 caracteres");
         } else if (cnpj.length != 14) {
             alert("O CNPJ precisa ter 14 números");
+        } else if (nome.length < 3) {
+            alert("O nome precisa ter pelo menos 3 caracteres");
         } else if (cpf.length != 11) {
             alert("O CPF precisa ter 11 números");
-        } else if (email.indexOf("@") == -1 || email.indexOf(".") == -1) {
-            alert("Email inválido");
+        } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+            alert("Email inválido (ex: nome@empresa.com)");
         } else if (senha.length < 6) {
             alert("A senha precisa ter pelo menos 6 caracteres");
         } else if (senha != confsenha) {
             alert("As senhas não são iguais");
         } else {
-            sessionStorage.CAD_RAZAO_SOCIAL = razao_social;
-            sessionStorage.CAD_CNPJ = cnpj;
-            sessionStorage.CAD_NOME = nome;
-            sessionStorage.CAD_CPF = cpf;
-            sessionStorage.CAD_EMAIL = email;
-            sessionStorage.CAD_SENHA = senha;
+            // Confere se o CNPJ já tem cadastro antes de ir para a tela 2
+            // (rota que já existia: GET /empresas/buscar?cnpj=)
+            fetch("/empresas/buscar?cnpj=" + cnpj).then(function (resposta) {
+                resposta.json().then(function (empresas) {
 
-            window.location.href = "cadastro2.html";
+                    if (empresas.length > 0) {
+                        alert("Já existe uma empresa cadastrada com esse CNPJ");
+                    } else {
+                        sessionStorage.CAD_RAZAO_SOCIAL = razao_social;
+                        sessionStorage.CAD_CNPJ = cnpj;
+                        sessionStorage.CAD_NOME = nome;
+                        sessionStorage.CAD_CPF = cpf;
+                        sessionStorage.CAD_EMAIL = email;
+                        sessionStorage.CAD_SENHA = senha;
+
+                        window.location.href = "cadastro2.html";
+                    }
+                });
+            }).catch(function (erro) {
+                console.log(erro);
+                alert("Não foi possível conectar com o servidor");
+            });
         }
     }
 </script>
