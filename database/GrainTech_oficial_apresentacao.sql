@@ -1,6 +1,6 @@
 CREATE DATABASE GrainTech;
-
 USE GrainTech;
+
 -- ===================================
 -- EMPRESAS
 -- ===================================
@@ -35,10 +35,10 @@ CREATE TABLE usuarios (
     UNIQUE KEY uk_email (email),
     UNIQUE KEY uk_cpf (cpf),
     fk_empresas INT NOT NULL,
-	  CONSTRAINT chk_documento_cpf CHECK (documento_cpf IN ('CPF')),
+        CONSTRAINT chk_documento_cpf CHECK (documento_cpf IN ('CPF')),
     CONSTRAINT chk_tamanho_cpf CHECK (
     (documento_cpf = 'CPF' AND CHAR_LENGTH(cpf) <= 11)),
-	CONSTRAINT cfk_usuarios_empresa FOREIGN KEY (fk_empresas) REFERENCES empresas (id_empresa)
+      CONSTRAINT cfk_usuarios_empresa FOREIGN KEY (fk_empresas) REFERENCES empresas (id_empresa)
 );
 
 -- ===================================
@@ -56,7 +56,7 @@ CREATE TABLE propriedades (
     data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP,
      fk_empresas INT NOT NULL,
     CONSTRAINT chk_tipo_conectividade CHECK (tipo_conectividade IN ('4G', 'LoRaWAN', 'Satelite')),
-	CONSTRAINT cfk_propriedade_empresa FOREIGN KEY (fk_empresas) REFERENCES empresas (id_empresa)
+      CONSTRAINT cfk_propriedade_empresa FOREIGN KEY (fk_empresas) REFERENCES empresas (id_empresa)
 );
 
 -- ===================================
@@ -72,6 +72,17 @@ CREATE TABLE graos (
 );
 
 -- ===================================
+-- PROPRIEDADES_GRAOS (Relaciona propriedades a múltiplos grãos selecionados no cadastro do site)
+-- ===================================
+CREATE TABLE propriedades_graos (
+    id_propriedade_grao INT AUTO_INCREMENT PRIMARY KEY,
+    fk_propriedades INT NOT NULL,
+    fk_graos INT NOT NULL,
+    CONSTRAINT fk_prop_grao_propriedade FOREIGN KEY (fk_propriedades) REFERENCES propriedades (id_propriedade),
+    CONSTRAINT fk_prop_grao_graos FOREIGN KEY (fk_graos) REFERENCES graos (id_grao)
+);
+
+-- ===================================
 -- COTACOES_MERCADO (corrigida — parâmetros de cálculo, não vendas)
 -- ===================================
 CREATE TABLE cotacoes_mercado (
@@ -84,7 +95,7 @@ CREATE TABLE cotacoes_mercado (
     data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uk_grao_data (fk_graos, data_cotacao),
     fk_graos INT NOT NULL,
-	CONSTRAINT cfk_cotacoes_graos FOREIGN KEY (fk_graos) REFERENCES graos (id_grao)
+      CONSTRAINT cfk_cotacoes_graos FOREIGN KEY (fk_graos) REFERENCES graos (id_grao)
 );
 
 -- ===================================
@@ -103,11 +114,11 @@ CREATE TABLE silo (
     data_instalacao DATETIME DEFAULT CURRENT_TIMESTAMP,
     data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
     data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-	fk_graos INT NOT NULL,
-	fk_propriedades INT NOT NULL,
+      fk_graos INT NOT NULL,
+      fk_propriedades INT NOT NULL,
     CONSTRAINT chk_status_silo CHECK (status IN ('Ativo', 'Inativo', 'Manutencao')),
-	CONSTRAINT cfk_silos_Graos FOREIGN KEY (fk_graos) REFERENCES graos (id_grao),
-	CONSTRAINT cfk_silos_propriedades FOREIGN KEY (fk_propriedades) REFERENCES propriedades (id_propriedade)
+      CONSTRAINT cfk_silos_Graos FOREIGN KEY (fk_graos) REFERENCES graos (id_grao),
+      CONSTRAINT cfk_silos_propriedades FOREIGN KEY (fk_propriedades) REFERENCES propriedades (id_propriedade)
 );
 
 -- ===================================
@@ -123,7 +134,7 @@ CREATE TABLE leituras_sensor (
     data_hora DATETIME DEFAULT CURRENT_TIMESTAMP,
     fk_silos INT NOT NULL,
     CONSTRAINT chk_nivel_ocupacao CHECK (nivel_ocupacao IN ('Baixo', 'Medio', 'Alto', 'Ultrapassado')),
-	CONSTRAINT cfk_leituras_silos FOREIGN KEY (fk_silos) REFERENCES silo (id_silo)
+      CONSTRAINT cfk_leituras_silos FOREIGN KEY (fk_silos) REFERENCES silo (id_silo)
 );
 
 -- ===================================
@@ -136,7 +147,47 @@ CREATE TABLE operacoes (
     data_hora DATETIME DEFAULT CURRENT_TIMESTAMP,
     fk_silos INT NOT NULL,
     CONSTRAINT chk_tipo_operacao CHECK (tipo_operacao IN ('Entrada', 'Saida')),
-	CONSTRAINT cfk_operacoes_Silos FOREIGN KEY (fk_silos) REFERENCES silo (id_silo)
+      CONSTRAINT cfk_operacoes_Silos FOREIGN KEY (fk_silos) REFERENCES silo (id_silo)
+);
+
+-- =====================================
+-- ALERTAS (Tipos de Alerta e notificações da dashboard)
+-- =====================================
+CREATE TABLE alertas (
+    id_alerta INT AUTO_INCREMENT PRIMARY KEY,
+    titulo VARCHAR(45) NOT NULL,
+    mensagem VARCHAR(100),
+    notificacao_nivel VARCHAR(20) NOT NULL,
+    CONSTRAINT chk_tipo_nivel CHECK (notificacao_nivel IN ('Estável', 'Atenção', 'Crítico'))
+);
+-- ========================================
+-- SILOS_ALERTAS (um silo pode ter diferentes alertas ao decorrer do tempo e 1 alerta pode estar em vários silos)
+-- ========================================
+CREATE TABLE silos_alertas (
+    id_silos_alertas INT PRIMARY KEY AUTO_INCREMENT,
+    fk_silos INT NOT NULL,
+    fk_alertas INT NOT NULL,
+    fk_leituras_sensor INT,
+    fk_operacoes INT,
+    data_hora DATETIME DEFAULT CURRENT_TIMESTAMP,
+    status_alertas VARCHAR(20) DEFAULT 'Ativo',
+    CONSTRAINT fk_silo_alerta_silo FOREIGN KEY (fk_silos) REFERENCES silo (id_silo) ON DELETE CASCADE,
+    CONSTRAINT fk_silo_alerta_alerta FOREIGN KEY (fk_alertas) REFERENCES alertas (id_alerta) ON DELETE CASCADE,
+    CONSTRAINT fk_silo_alerta_leitura FOREIGN KEY (fk_leituras_sensor) REFERENCES leituras_sensor (id_leitura) ON DELETE SET NULL,
+    CONSTRAINT fk_silo_alerta_operacao FOREIGN KEY (fk_operacoes) REFERENCES operacoes (id_operacao) ON DELETE SET NULL
+);
+
+-- ===================================
+-- GANHO_FINANCEIRO
+-- ===================================
+CREATE TABLE ganho_financeiro (
+    id_ganho INT AUTO_INCREMENT PRIMARY KEY,
+    sacas_armazenadas INT NOT NULL,
+    desagio_por_saca DECIMAL(5,2) NOT NULL,
+    perda_evitada_reais DECIMAL(12,2) NOT NULL,
+    data_simulacao DATETIME DEFAULT CURRENT_TIMESTAMP,
+    fk_silos INT NOT NULL,
+      CONSTRAINT cfk__financeiro_silos FOREIGN KEY (fk_silos) REFERENCES silo (id_silo)
 );
 
 -- Inserçoes
@@ -147,8 +198,8 @@ CREATE TABLE operacoes (
 INSERT INTO graos (id_grao, nome_grao, densidade_kg_m3) VALUES
 (1, 'Soja', 750.00),
 (2, 'Milho', 720.00),
-(3, 'Arroz', 580.00);
--- (Sprint 3) Trigo retirado: o sistema trabalha só com Soja, Milho e Arroz.
+(3, 'Arroz', 580.00),
+(4, 'Trigo', 770.00);
 
 -- ===================================
 -- COTACOES_MERCADO
@@ -158,7 +209,8 @@ INSERT INTO cotacoes_mercado (id_cotacao, fk_graos, preco_saca, icms_percentual,
 (2, 1, 121.30, 7.00, 1.20, '2026-09-05'),
 (3, 2, 60.00, 7.00, 1.20, '2026-09-01'),
 (4, 2, 59.20, 7.00, 1.20, '2026-09-05'),
-(5, 3, 105.00, 7.00, 1.20, '2026-09-01');
+(5, 3, 105.00, 7.00, 1.20, '2026-09-01'),
+(6, 4, 98.00, 7.00, 1.20, '2026-09-01');
 
 -- ===================================
 -- EMPRESAS
@@ -191,6 +243,21 @@ INSERT INTO propriedades (id_propriedade, fk_empresas, nome_propriedade, enderec
 (4, 4, 'Fazenda Santa Marta', 'Rodovia PR-180, km 12', 'Campo Mourão', 'PR', 1, '4G'),
 (5, 5, 'UA Coamo Campo Mourão', 'Av. Presidente Kennedy, 1200', 'Campo Mourão', 'PR', 2, '4G');
 
+-- ====================================
+-- PROPRIEDADES_GRAOS 
+-- ====================================
+INSERT INTO propriedades_graos (id_propriedade_grao, fk_propriedades, fk_graos) VALUES
+(1, 1, 1), 
+(2, 1, 2),
+(3, 2, 1), 
+(4, 2, 2),
+(5, 2, 4),
+(6, 3, 1),
+(7, 3, 3),
+(8, 4, 2),
+(9, 5, 1), 
+(10, 5, 3);
+
 -- ===================================
 -- SILOS
 -- ===================================
@@ -199,7 +266,7 @@ INSERT INTO silo (id_silo, fk_propriedades, fk_graos, nome_silo, altura_m, diame
 (2, 1, 2, 'Silo 02', 12.00, 7.00, 1.50, 400.00, 'Ativo'),
 (3, 2, 1, 'Silo 01', 11.00, 6.50, 0.00, 350.00, 'Ativo'),
 (4, 2, 2, 'Silo 02', 12.00, 7.00, 0.00, 400.00, 'Manutencao'),
-(5, 2, 1, 'Silo 03', 13.00, 7.50, 2.00, 480.00, 'Ativo'), -- (Sprint 3) era Trigo (4), agora Soja (1)
+(5, 2, 4, 'Silo 03', 13.00, 7.50, 2.00, 480.00, 'Ativo'),
 (6, 3, 1, 'Silo 01', 10.00, 6.00, 0.00, 300.00, 'Ativo'),
 (7, 3, 3, 'Silo 02', 9.00, 5.50, 0.00, 250.00, 'Inativo'),
 (8, 4, 2, 'Silo 01', 12.00, 7.00, 0.00, 400.00, 'Ativo'),
@@ -208,140 +275,33 @@ INSERT INTO silo (id_silo, fk_propriedades, fk_graos, nome_silo, altura_m, diame
 
 -- ===================================
 -- LEITURAS_SENSOR
--- (Sprint 3) distancia_lida_m guarda o valor do sensor em CENTÍMETROS,
--- igual ao que o Arduino envia (o Dat-acqu-ino grava o número direto).
--- Por isso os valores de exemplo foram multiplicados por 100.
 -- ===================================
 INSERT INTO leituras_sensor (id_leitura, fk_silos, distancia_lida_m, volume_calculado_m3, nivel_ocupacao, data_hora) VALUES
-(1, 1, 320.00, 197.90, 'Alto', '2026-09-01 08:00:00'),
-(2, 1, 310.00, 200.75, 'Alto', '2026-09-02 08:00:00'),
-(3, 2, 400.00, 320.10, 'Medio', '2026-09-01 08:00:00'),
-(4, 3, 280.00, 260.40, 'Alto', '2026-09-01 08:00:00'),
-(5, 5, 350.00, 290.00, 'Medio', '2026-09-02 08:00:00'),
-(6, 6, 500.00, 150.30, 'Baixo', '2026-09-01 08:00:00'),
-(7, 8, 120.00, 380.60, 'Ultrapassado', '2026-09-02 08:00:00'),
-(8, 9, 200.00, 480.90, 'Alto', '2026-09-01 08:00:00'),
-(9, 9, 180.00, 500.10, 'Ultrapassado', '2026-09-03 08:00:00'),
-(10, 10, 650.00, 90.20, 'Baixo', '2026-09-02 08:00:00');
+(1, 1, 3.20, 197.90, 'Alto', '2026-09-01 08:00:00'),
+(2, 1, 3.10, 200.75, 'Alto', '2026-09-02 08:00:00'),
+(3, 2, 4.00, 320.10, 'Medio', '2026-09-01 08:00:00'),
+(4, 3, 2.80, 260.40, 'Alto', '2026-09-01 08:00:00'),
+(5, 5, 3.50, 290.00, 'Medio', '2026-09-02 08:00:00'),
+(6, 6, 5.00, 150.30, 'Baixo', '2026-09-01 08:00:00'),
+(7, 8, 1.20, 380.60, 'Ultrapassado', '2026-09-02 08:00:00'),
+(8, 9, 2.00, 480.90, 'Alto', '2026-09-01 08:00:00'),
+(9, 9, 1.80, 500.10, 'Ultrapassado', '2026-09-03 08:00:00'),
+(10, 10, 6.50, 90.20, 'Baixo', '2026-09-02 08:00:00');
 
 -- ===================================
--- OPERACOES
+-- ALERTAS
 -- ===================================
-INSERT INTO operacoes (id_operacao, fk_silos, tipo_operacao, quantidade_ton, data_hora) VALUES
-(1, 1, 'Entrada', 50.00, '2026-09-01 09:00:00'),
-(2, 1, 'Saida', 10.00, '2026-09-03 14:00:00'),
-(3, 2, 'Entrada', 80.00, '2026-09-01 09:30:00'),
-(4, 3, 'Entrada', 60.00, '2026-09-01 10:00:00'),
-(5, 5, 'Saida', 20.00, '2026-09-02 11:00:00'),
-(6, 6, 'Entrada', 40.00, '2026-09-01 09:15:00'),
-(7, 8, 'Entrada', 90.00, '2026-09-02 09:45:00'),
-(8, 9, 'Entrada', 120.00, '2026-09-01 08:30:00'),
-(9, 9, 'Entrada', 35.00, '2026-09-03 07:00:00'),
-(10, 10, 'Saida', 15.00, '2026-09-02 13:00:00');
+INSERT INTO alertas (id_alerta, titulo, mensagem, notificacao_nivel) VALUES
+(1, 'Alerta Alto', 'O nível de ocupação atingiu patamar elevado.', 'Atenção'),
+(2, 'Alerta Ultrapassado', 'O nível de ocupação ultrapassou o limite seguro. Verifique a capacidade!', 'Crítico');
 
--- ===================================
--- GANHO_FINANCEIRO
--- ===================================
-INSERT INTO ganho_financeiro (id_ganho, fk_silos, sacas_armazenadas, desagio_por_saca, perda_evitada_reais, data_simulacao) VALUES
-(1, 1, 3000, 20.00, 60000.00, '2026-09-02 10:00:00'),
-(2, 3, 4200, 18.50, 77700.00, '2026-09-02 10:15:00'),
-(3, 6, 2500, 22.00, 55000.00, '2026-09-03 09:00:00'),
-(4, 9, 5500, 25.00, 137500.00, '2026-09-03 09:30:00'),
-(5, 10, 1800, 15.50, 27900.00, '2026-09-02 14:00:00');
-
--- ===================================================================
--- ADIÇÕES SPRINT 3 (site ligado ao banco)
--- ===================================================================
-
--- -----------------------------------
--- SILO: motivo de estar inoperante (popup "Tornar inoperante" da tela Silos em operação)
--- -----------------------------------
-ALTER TABLE silo ADD COLUMN motivo_inoperante VARCHAR(100);
-
--- Só temos 1 sensor (gravando no silo de id 1 pelo Dat-acqu-ino),
--- então os outros silos ficam em manutenção.
-UPDATE silo SET status = 'Manutencao', motivo_inoperante = 'Sem sensor instalado'
-WHERE id_silo <> 1;
-
-UPDATE silo SET status = 'Ativo', motivo_inoperante = NULL
-WHERE id_silo = 1;
-
--- ATENÇÃO: coloque aqui a altura REAL (em metros) da maquete onde o sensor está.
--- A ocupação é calculada por (altura - distância lida) / altura.
--- Com 10 m (valor original) e uma maquete pequena, o silo sempre apareceria quase cheio.
-UPDATE silo SET altura_m = 0.30 WHERE id_silo = 1;
-
--- -----------------------------------
--- VIEW: cada leitura do sensor já convertida em % de ocupação e toneladas
--- distancia_lida_m chega em centímetros, por isso o "/ 100"
--- -----------------------------------
-CREATE OR REPLACE VIEW vw_leituras_silo AS
-SELECT
-    l.id_leitura,
-    l.fk_silos,
-    l.distancia_lida_m AS distancia_cm,
-    s.altura_m,
-    ROUND(LEAST(GREATEST((s.altura_m - (l.distancia_lida_m / 100)) / s.altura_m * 100, 0), 100), 1) AS porcentagem,
-    ROUND(s.capacidade_max_ton * LEAST(GREATEST((s.altura_m - (l.distancia_lida_m / 100)) / s.altura_m, 0), 1), 1) AS armazenado_ton,
-    CASE
-        WHEN (s.altura_m - (l.distancia_lida_m / 100)) / s.altura_m * 100 >= 90 THEN 'Ultrapassado'
-        WHEN (s.altura_m - (l.distancia_lida_m / 100)) / s.altura_m * 100 >= 72 THEN 'Alto'
-        WHEN (s.altura_m - (l.distancia_lida_m / 100)) / s.altura_m * 100 >= 50 THEN 'Medio'
-        ELSE 'Baixo'
-    END AS nivel_calculado,
-    l.data_hora,
-    DATE_FORMAT(l.data_hora, '%H:%i:%s') AS momento_grafico
-FROM leituras_sensor AS l
-    JOIN silo AS s ON l.fk_silos = s.id_silo;
-
--- -----------------------------------
--- VIEW: silos de cada empresa com a ÚLTIMA leitura (usada nas duas dashboards)
--- -----------------------------------
-CREATE OR REPLACE VIEW vw_silos_empresa AS
-SELECT
-    s.id_silo,
-    s.nome_silo,
-    g.nome_grao,
-    s.capacidade_max_ton,
-    s.status,
-    s.motivo_inoperante,
-    p.id_propriedade,
-    p.nome_propriedade,
-    p.fk_empresas,
-    IFNULL(v.porcentagem, 0) AS porcentagem,
-    IFNULL(v.armazenado_ton, 0) AS armazenado_ton,
-    v.data_hora AS data_leitura,
-    DATE_FORMAT(v.data_hora, '%d/%m/%Y às %H:%i') AS ultima_leitura,
-    DATE_FORMAT(v.data_hora, '%H:%i') AS hora_leitura
-FROM silo AS s
-    JOIN graos AS g ON s.fk_graos = g.id_grao
-    JOIN propriedades AS p ON s.fk_propriedades = p.id_propriedade
-    LEFT JOIN vw_leituras_silo AS v
-        ON v.id_leitura = (SELECT MAX(id_leitura) FROM leituras_sensor WHERE fk_silos = s.id_silo);
-
--- -----------------------------------
--- VIEW: média, mínima e máxima da ocupação por silo (métricas da Sprint 3)
--- -----------------------------------
-CREATE OR REPLACE VIEW vw_metricas_silo AS
-SELECT
-    fk_silos,
-    COUNT(*) AS qtd_leituras,
-    ROUND(AVG(porcentagem), 1) AS media_ocupacao,
-    MIN(porcentagem) AS minima_ocupacao,
-    MAX(porcentagem) AS maxima_ocupacao
-FROM vw_leituras_silo
-GROUP BY fk_silos;
-
--- -----------------------------------
--- (Opcional) Usuário que o Dat-acqu-ino usa para gravar as leituras.
--- Descomente se ele ainda não existir no MySQL da VM.
--- -----------------------------------
--- CREATE USER 'Arduino_VM'@'%' IDENTIFIED BY 'Senha2468$';
--- GRANT INSERT, SELECT ON GrainTech.leituras_sensor TO 'Arduino_VM'@'%';
-
--- Teste rápido das views
-SELECT * FROM vw_silos_empresa WHERE fk_empresas = 1;
-SELECT * FROM vw_leituras_silo ORDER BY id_leitura DESC LIMIT 7;
+-- =====================================
+-- SILOS_ALERTAS
+-- =====================================
+INSERT INTO silos_alertas (fk_silos, fk_alertas, fk_leituras_sensor, fk_operacoes, status_alertas) VALUES
+(1, 1, NULL, 1, NULL),
+(2, 4, 7, NULL, NULL),
+(1, 5, NULL, 2, NULL);
 
 -- Consultas
 
@@ -405,3 +365,29 @@ SELECT nome_propriedade, cidade, uf
 FROM propriedades
 WHERE nome_propriedade LIKE 'Fazenda%'
 ORDER BY nome_propriedade ASC;
+
+
+-- SELECT PARA OS SILOS ATIVOS E EM MANUTENÇÃO
+CREATE VIEW silos_manutencao AS
+SELECT nome_silo, status, capacidade_max_ton
+FROM silo
+WHERE status != 'Ativo'
+ORDER BY status ASC;
+
+--  ======================================================================================
+CREATE VIEW silos_manutencao AS
+SELECT s.nome_silo, l.distancia_lida_m, CASE WHEN l.distancia_lida_m < 100 THEN 'Manutenção' 
+ELSE 'Ativo' END AS 'Status dos silo' , l.data_hora FROM leituras_sensor l 
+JOIN silo s ON l.fk_silos = s.id_silo;
+-- =======================================================================================
+
+-- SELECT PARA OS SILOS CRÍTICOS, ALTO E BAIXO
+CREATE VIEW silos_critico AS
+SELECT fk_silos, nivel_ocupacao, distancia_lida_m, data_hora
+FROM leituras_sensor
+WHERE nivel_ocupacao IN ('Alto', 'Ultrapassado')
+ORDER BY data_hora DESC;
+
+-- SELECT MELHOR ÉPOCA PARA VENDER AS SACAS O QUANTO QUE ESTÁ O VALOR 
+
+-- SELECT QUANTIDADE TOTAIS DE SILOS

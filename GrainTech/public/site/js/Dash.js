@@ -53,7 +53,8 @@ function obterSilos() {
         armazenado: Number(registro.armazenado_ton),
         inoperante: registro.status != "Ativo",
         motivo: registro.motivo_inoperante || "",
-        hora: registro.hora_leitura || "-"
+        hora: registro.hora_leitura || "-",
+        alerta: registro.ultimo_alerta || ""
       });
 
       // A "Última leitura" do cabeçalho é a leitura mais recente entre os silos
@@ -136,6 +137,7 @@ function mostrarKpis() {
   }
 
   condicaoOperacional.innerHTML = condicao;
+  condicaoOperacional.style.color = cor;
   corCondicao.style.backgroundColor = cor;
   condicaoTexto.innerHTML = texto;
 
@@ -154,6 +156,12 @@ function mostrarKpis() {
   barraComercializacao.style.width = (comercializacao / total_silos) * 100 + "%";
 }
 
+
+// ===== Grafico de linha: ocupação do silo com sensor (tempo real) =====
+// O gráfico é construído com três funções (mesmo padrão do web-data-viz):
+// 1. obterDadosGrafico -> Traz as últimas leituras do banco para montar o gráfico da primeira vez
+// 2. plotarGrafico -> Monta o gráfico com os dados trazidos e exibe em tela
+// 3. atualizarGrafico -> A cada 2 segundos busca a última leitura e move o gráfico
 const ctx_evolucao = document.getElementById('Evolucao');
 let proximaAtualizacao;
 
@@ -185,11 +193,13 @@ function obterDadosGrafico(silo) {
 
 function plotarGrafico(resposta, silo) {
 
+  // Criando estrutura para plotar gráfico - labels
   let labels = [];
   let dados_silo = [];
   let limite_critico = [];
   let limite_ideal = [];
 
+  // Inserindo valores recebidos em estrutura para plotar o gráfico
   for (let i = 0; i < resposta.length; i++) {
     let registro = resposta[i];
     labels.push(registro.momento_grafico);
@@ -326,6 +336,12 @@ function atualizarSilo() {
     let porcentagem = criticos[i].porcentagem;
     let livre = silo.capacidade - silo.armazenado;
 
+    // Se o banco já registrou o alerta (tabela alertas), mostra o horário dele
+    let textoAlerta = "Última leitura: " + silo.hora;
+    if (silo.alerta != "") {
+      textoAlerta = "Alerta registrado: " + silo.alerta;
+    }
+
     lista += `
       <div class="Alerta_Silo">
         <div class="Alerta_Silo-linha">
@@ -340,7 +356,7 @@ function atualizarSilo() {
           <div class="silo-nivel" style="width: ${porcentagem}%;"></div>
         </div>
         <div class="Alerta_Silo-linha pequeno">
-          <span>Última leitura: ${silo.hora}</span>
+          <span>${textoAlerta}</span>
           <a href="dashbord_silos.html">Ver silo →</a>
         </div>
       </div>`;
