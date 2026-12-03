@@ -1,3 +1,4 @@
+drop database if exists GrainTech;
 CREATE DATABASE GrainTech;
 USE GrainTech;
 
@@ -35,10 +36,8 @@ CREATE TABLE usuarios (
     UNIQUE KEY uk_email (email),
     UNIQUE KEY uk_cpf (cpf),
     fk_empresas INT NOT NULL,
-        CONSTRAINT chk_documento_cpf CHECK (documento_cpf IN ('CPF')),
-    CONSTRAINT chk_tamanho_cpf CHECK (
-    (documento_cpf = 'CPF' AND CHAR_LENGTH(cpf) <= 11)),
-      CONSTRAINT cfk_usuarios_empresa FOREIGN KEY (fk_empresas) REFERENCES empresas (id_empresa)
+    CONSTRAINT chk_documento_cpf CHECK (documento_cpf IN ('CPF')),
+    CONSTRAINT cfk_usuarios_empresa FOREIGN KEY (fk_empresas) REFERENCES empresas (id_empresa)
 );
 
 -- ===================================
@@ -56,7 +55,7 @@ CREATE TABLE propriedades (
     data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP,
      fk_empresas INT NOT NULL,
     CONSTRAINT chk_tipo_conectividade CHECK (tipo_conectividade IN ('4G', 'LoRaWAN', 'Satelite')),
-      CONSTRAINT cfk_propriedade_empresa FOREIGN KEY (fk_empresas) REFERENCES empresas (id_empresa)
+    CONSTRAINT cfk_propriedade_empresa FOREIGN KEY (fk_empresas) REFERENCES empresas (id_empresa)
 );
 
 -- ===================================
@@ -95,7 +94,7 @@ CREATE TABLE cotacoes_mercado (
     data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP,
     UNIQUE KEY uk_grao_data (fk_graos, data_cotacao),
     fk_graos INT NOT NULL,
-      CONSTRAINT cfk_cotacoes_graos FOREIGN KEY (fk_graos) REFERENCES graos (id_grao)
+    CONSTRAINT cfk_cotacoes_graos FOREIGN KEY (fk_graos) REFERENCES graos (id_grao)
 );
 
 -- ===================================
@@ -104,21 +103,21 @@ CREATE TABLE cotacoes_mercado (
 -- previsto no Documento de TI. status ganha 'Manutencao' (Gabriel).
 -- ===================================
 CREATE TABLE silo (
-    id_silo INT AUTO_INCREMENT PRIMARY KEY,
-    nome_silo VARCHAR(100) NOT NULL,
-    altura_m DECIMAL(5,2) NOT NULL,
-    diametro_m DECIMAL(5,2) NOT NULL,
-    altura_cone_m DECIMAL(5,2) NOT NULL DEFAULT 0,
-    capacidade_max_ton DECIMAL(10,2) NOT NULL,
-    status VARCHAR(15) DEFAULT 'Ativo',
-    data_instalacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-      fk_graos INT NOT NULL,
-      fk_propriedades INT NOT NULL,
-    CONSTRAINT chk_status_silo CHECK (status IN ('Ativo', 'Inativo', 'Manutencao')),
-      CONSTRAINT cfk_silos_Graos FOREIGN KEY (fk_graos) REFERENCES graos (id_grao),
-      CONSTRAINT cfk_silos_propriedades FOREIGN KEY (fk_propriedades) REFERENCES propriedades (id_propriedade)
+id_silo INT AUTO_INCREMENT PRIMARY KEY,
+nome_silo VARCHAR(100) NOT NULL,
+altura_m DECIMAL(5,2) NOT NULL,
+diametro_m DECIMAL(5,2) NOT NULL,
+altura_cone_m DECIMAL(5,2) NOT NULL DEFAULT 0,
+capacidade_max_ton DECIMAL(10,2) NOT NULL,
+status VARCHAR(15) DEFAULT 'Ativo',
+data_instalacao DATETIME DEFAULT CURRENT_TIMESTAMP,
+data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
+data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP,
+fk_graos INT NOT NULL,
+fk_propriedades INT NOT NULL,
+CONSTRAINT chk_status_silo CHECK (status IN ('Ativo', 'Inativo', 'Manutencao')),
+CONSTRAINT cfk_silos_Graos FOREIGN KEY (fk_graos) REFERENCES graos (id_grao),
+CONSTRAINT cfk_silos_propriedades FOREIGN KEY (fk_propriedades) REFERENCES propriedades (id_propriedade)
 );
 
 -- ===================================
@@ -127,67 +126,39 @@ CREATE TABLE silo (
 -- fixo no silo — evita o problema de campo desatualizado.
 -- ===================================
 CREATE TABLE leituras_sensor (
-    id_leitura INT AUTO_INCREMENT PRIMARY KEY,
-    distancia_lida_m DECIMAL(5,2) NOT NULL,
-    volume_calculado_m3 DECIMAL(10,2),
-    nivel_ocupacao VARCHAR(15),
-    data_hora DATETIME DEFAULT CURRENT_TIMESTAMP,
-    fk_silos INT NOT NULL,
-    CONSTRAINT chk_nivel_ocupacao CHECK (nivel_ocupacao IN ('Baixo', 'Medio', 'Alto', 'Ultrapassado')),
-      CONSTRAINT cfk_leituras_silos FOREIGN KEY (fk_silos) REFERENCES silo (id_silo)
-);
-
--- ===================================
--- OPERACOES
--- ===================================
-CREATE TABLE operacoes (
-    id_operacao INT AUTO_INCREMENT PRIMARY KEY,
-    tipo_operacao VARCHAR(10) NOT NULL,
-    quantidade_ton DECIMAL(10,2) NOT NULL,
-    data_hora DATETIME DEFAULT CURRENT_TIMESTAMP,
-    fk_silos INT NOT NULL,
-    CONSTRAINT chk_tipo_operacao CHECK (tipo_operacao IN ('Entrada', 'Saida')),
-      CONSTRAINT cfk_operacoes_Silos FOREIGN KEY (fk_silos) REFERENCES silo (id_silo)
+id_leitura INT AUTO_INCREMENT PRIMARY KEY,
+distancia_lida_m DECIMAL(5,2) NOT NULL,
+volume_calculado_m3 DECIMAL(10,2),
+nivel_ocupacao VARCHAR(15),
+data_hora DATETIME DEFAULT CURRENT_TIMESTAMP,
+fk_silos INT NOT NULL,
+CONSTRAINT chk_nivel_ocupacao CHECK (nivel_ocupacao IN ('Baixo', 'Medio', 'Alto', 'Ultrapassado')),
+CONSTRAINT cfk_leituras_silos FOREIGN KEY (fk_silos) REFERENCES silo (id_silo)
 );
 
 -- =====================================
 -- ALERTAS (Tipos de Alerta e notificações da dashboard)
 -- =====================================
 CREATE TABLE alertas (
-    id_alerta INT AUTO_INCREMENT PRIMARY KEY,
-    titulo VARCHAR(45) NOT NULL,
-    mensagem VARCHAR(100),
-    notificacao_nivel VARCHAR(20) NOT NULL,
-    CONSTRAINT chk_tipo_nivel CHECK (notificacao_nivel IN ('Estável', 'Atenção', 'Crítico'))
+id_alerta INT AUTO_INCREMENT PRIMARY KEY,
+titulo VARCHAR(45) NOT NULL,
+mensagem VARCHAR(100),
+notificacao_nivel VARCHAR(20) NOT NULL,
+CONSTRAINT chk_tipo_nivel CHECK (notificacao_nivel IN ('Estável', 'Atenção', 'Crítico'))
 );
 -- ========================================
 -- SILOS_ALERTAS (um silo pode ter diferentes alertas ao decorrer do tempo e 1 alerta pode estar em vários silos)
 -- ========================================
 CREATE TABLE silos_alertas (
-    id_silos_alertas INT PRIMARY KEY AUTO_INCREMENT,
-    fk_silos INT NOT NULL,
-    fk_alertas INT NOT NULL,
-    fk_leituras_sensor INT,
-    fk_operacoes INT,
-    data_hora DATETIME DEFAULT CURRENT_TIMESTAMP,
-    status_alertas VARCHAR(20) DEFAULT 'Ativo',
-    CONSTRAINT fk_silo_alerta_silo FOREIGN KEY (fk_silos) REFERENCES silo (id_silo) ON DELETE CASCADE,
-    CONSTRAINT fk_silo_alerta_alerta FOREIGN KEY (fk_alertas) REFERENCES alertas (id_alerta) ON DELETE CASCADE,
-    CONSTRAINT fk_silo_alerta_leitura FOREIGN KEY (fk_leituras_sensor) REFERENCES leituras_sensor (id_leitura) ON DELETE SET NULL,
-    CONSTRAINT fk_silo_alerta_operacao FOREIGN KEY (fk_operacoes) REFERENCES operacoes (id_operacao) ON DELETE SET NULL
-);
-
--- ===================================
--- GANHO_FINANCEIRO
--- ===================================
-CREATE TABLE ganho_financeiro (
-    id_ganho INT AUTO_INCREMENT PRIMARY KEY,
-    sacas_armazenadas INT NOT NULL,
-    desagio_por_saca DECIMAL(5,2) NOT NULL,
-    perda_evitada_reais DECIMAL(12,2) NOT NULL,
-    data_simulacao DATETIME DEFAULT CURRENT_TIMESTAMP,
-    fk_silos INT NOT NULL,
-      CONSTRAINT cfk__financeiro_silos FOREIGN KEY (fk_silos) REFERENCES silo (id_silo)
+id_silos_alertas INT PRIMARY KEY AUTO_INCREMENT,
+fk_silos INT NOT NULL,
+fk_alertas INT NOT NULL,
+fk_leituras_sensor INT,
+data_hora DATETIME DEFAULT CURRENT_TIMESTAMP,
+status_alertas VARCHAR(20) DEFAULT 'Ativo',
+CONSTRAINT fk_silo_alerta_silo FOREIGN KEY (fk_silos) REFERENCES silo (id_silo),
+CONSTRAINT fk_silo_alerta_alerta FOREIGN KEY (fk_alertas) REFERENCES alertas (id_alerta),
+CONSTRAINT fk_silo_alerta_leitura FOREIGN KEY (fk_leituras_sensor) REFERENCES leituras_sensor (id_leitura)
 );
 
 -- Inserçoes
@@ -298,10 +269,10 @@ INSERT INTO alertas (id_alerta, titulo, mensagem, notificacao_nivel) VALUES
 -- =====================================
 -- SILOS_ALERTAS
 -- =====================================
-INSERT INTO silos_alertas (fk_silos, fk_alertas, fk_leituras_sensor, fk_operacoes, status_alertas) VALUES
-(1, 1, NULL, 1, NULL),
-(2, 4, 7, NULL, NULL),
-(1, 5, NULL, 2, NULL);
+INSERT INTO silos_alertas (fk_silos, fk_alertas, fk_leituras_sensor, status_alertas) VALUES
+(1, 1, NULL, NULL),
+(2, 2, 7, NULL),
+(1, 2, NULL, NULL);
 
 -- Consultas
 
@@ -340,27 +311,13 @@ FROM leituras_sensor
 WHERE nivel_ocupacao IN ('Alto', 'Ultrapassado')
 ORDER BY data_hora DESC;
 
--- 7) Operações de entrada acima de 45 toneladas, em setembro
-SELECT fk_silos, quantidade_ton, data_hora
-FROM operacoes
-WHERE tipo_operacao = 'Entrada'
-  AND quantidade_ton > 45.00
-  AND data_hora BETWEEN '2026-09-01' AND '2026-09-30'
-ORDER BY quantidade_ton DESC;
-
--- 8) Cotações do grão de código 1
+-- 7) Cotações do grão de código 1
 SELECT data_cotacao, preco_saca
 FROM cotacoes_mercado
 WHERE fk_graos = 1
 ORDER BY data_cotacao ASC;
 
--- 9) Simulações de ganho financeiro acima de R$60.000
-SELECT CONCAT('Silo ', fk_silos, ': R$ ', perda_evitada_reais, ' evitados') AS resumo
-FROM ganho_financeiro
-WHERE perda_evitada_reais > 60000.00
-ORDER BY perda_evitada_reais DESC;
-
--- 10) Propriedades cujo nome contém "Fazenda"
+-- 8) Propriedades cujo nome contém "Fazenda"
 SELECT nome_propriedade, cidade, uf
 FROM propriedades
 WHERE nome_propriedade LIKE 'Fazenda%'
@@ -373,21 +330,3 @@ SELECT nome_silo, status, capacidade_max_ton
 FROM silo
 WHERE status != 'Ativo'
 ORDER BY status ASC;
-
---  ======================================================================================
-CREATE VIEW silos_manutencao AS
-SELECT s.nome_silo, l.distancia_lida_m, CASE WHEN l.distancia_lida_m < 100 THEN 'Manutenção' 
-ELSE 'Ativo' END AS 'Status dos silo' , l.data_hora FROM leituras_sensor l 
-JOIN silo s ON l.fk_silos = s.id_silo;
--- =======================================================================================
-
--- SELECT PARA OS SILOS CRÍTICOS, ALTO E BAIXO
-CREATE VIEW silos_critico AS
-SELECT fk_silos, nivel_ocupacao, distancia_lida_m, data_hora
-FROM leituras_sensor
-WHERE nivel_ocupacao IN ('Alto', 'Ultrapassado')
-ORDER BY data_hora DESC;
-
--- SELECT MELHOR ÉPOCA PARA VENDER AS SACAS O QUANTO QUE ESTÁ O VALOR 
-
--- SELECT QUANTIDADE TOTAIS DE SILOS
