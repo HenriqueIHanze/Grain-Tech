@@ -110,6 +110,7 @@ diametro_m DECIMAL(5,2) NOT NULL,
 altura_cone_m DECIMAL(5,2) NOT NULL DEFAULT 0,
 capacidade_max_ton DECIMAL(10,2) NOT NULL,
 status VARCHAR(15) DEFAULT 'Ativo',
+motivo_inoperante varchar(200),
 data_instalacao DATETIME DEFAULT CURRENT_TIMESTAMP,
 data_criacao DATETIME DEFAULT CURRENT_TIMESTAMP,
 data_atualizacao DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -232,17 +233,17 @@ INSERT INTO propriedades_graos (id_propriedade_grao, fk_propriedades, fk_graos) 
 -- ===================================
 -- SILOS
 -- ===================================
-INSERT INTO silo (id_silo, fk_propriedades, fk_graos, nome_silo, altura_m, diametro_m, altura_cone_m, capacidade_max_ton, status) VALUES
-(1, 1, 1, 'Silo 01', 10.00, 6.00, 0.00, 300.00, 'Ativo'),
-(2, 1, 2, 'Silo 02', 12.00, 7.00, 1.50, 400.00, 'Ativo'),
-(3, 2, 1, 'Silo 01', 11.00, 6.50, 0.00, 350.00, 'Ativo'),
-(4, 2, 2, 'Silo 02', 12.00, 7.00, 0.00, 400.00, 'Manutencao'),
-(5, 2, 4, 'Silo 03', 13.00, 7.50, 2.00, 480.00, 'Ativo'),
-(6, 3, 1, 'Silo 01', 10.00, 6.00, 0.00, 300.00, 'Ativo'),
-(7, 3, 3, 'Silo 02', 9.00, 5.50, 0.00, 250.00, 'Inativo'),
-(8, 4, 2, 'Silo 01', 12.00, 7.00, 0.00, 400.00, 'Ativo'),
-(9, 5, 1, 'Silo 01', 14.00, 8.00, 2.50, 550.00, 'Ativo'),
-(10, 5, 3, 'Silo 02', 10.00, 6.00, 0.00, 300.00, 'Ativo');
+INSERT INTO silo (id_silo, fk_propriedades, fk_graos, nome_silo, altura_m, diametro_m, altura_cone_m, capacidade_max_ton, status, motivo_inoperante) VALUES
+(1, 1, 1, 'Silo 01', 10.00, 6.00, 0.00, 300.00, 'Ativo', ''),
+(2, 1, 2, 'Silo 02', 12.00, 7.00, 1.50, 400.00, 'Ativo', ''),
+(3, 2, 1, 'Silo 01', 11.00, 6.50, 0.00, 350.00, 'Ativo', ''),
+(4, 2, 2, 'Silo 02', 12.00, 7.00, 0.00, 400.00, 'Manutencao', 'Limpeza'),
+(5, 2, 4, 'Silo 03', 13.00, 7.50, 2.00, 480.00, 'Ativo', ''),
+(6, 3, 1, 'Silo 01', 10.00, 6.00, 0.00, 300.00, 'Ativo', ''),
+(7, 3, 3, 'Silo 02', 9.00, 5.50, 0.00, 250.00, 'Inativo', ''),
+(8, 4, 2, 'Silo 01', 12.00, 7.00, 0.00, 400.00, 'Ativo', ''),
+(9, 5, 1, 'Silo 01', 14.00, 8.00, 2.50, 550.00, 'Ativo', ''),
+(10, 5, 3, 'Silo 02', 10.00, 6.00, 0.00, 300.00, 'Ativo', '');
 
 -- ===================================
 -- LEITURAS_SENSOR
@@ -265,6 +266,64 @@ INSERT INTO leituras_sensor (id_leitura, fk_silos, distancia_lida_m, volume_calc
 INSERT INTO alertas (id_alerta, titulo, mensagem, notificacao_nivel) VALUES
 (1, 'Alerta Alto', 'O nível de ocupação atingiu patamar elevado.', 'Atenção'),
 (2, 'Alerta Ultrapassado', 'O nível de ocupação ultrapassou o limite seguro. Verifique a capacidade!', 'Crítico');
+
+CREATE OR REPLACE VIEW vw_leituras_silo AS
+SELECT
+    l.id_leitura,
+    l.fk_silos,
+    l.distancia_lida_m AS distancia_cm,
+    s.altura_m,
+    ROUND(LEAST(GREATEST((s.altura_m - (l.distancia_lida_m / 100)) / s.altura_m * 100, 0), 100), 1) AS porcentagem,
+    ROUND(s.capacidade_max_ton * LEAST(GREATEST((s.altura_m - (l.distancia_lida_m / 100)) / s.altura_m, 0), 1), 1) AS armazenado_ton,
+    CASE
+        WHEN (s.altura_m - (l.distancia_lida_m / 100)) / s.altura_m * 100 >= 90 THEN 'Ultrapassado'
+        WHEN (s.altura_m - (l.distancia_lida_m / 100)) / s.altura_m * 100 >= 72 THEN 'Alto'
+        WHEN (s.altura_m - (l.distancia_lida_m / 100)) / s.altura_m * 100 >= 50 THEN 'Medio'
+        ELSE 'Baixo'
+    END AS nivel_calculado,
+    l.data_hora,
+    DATE_FORMAT(l.data_hora, '%H:%i:%s') AS momento_grafico
+FROM leituras_sensor AS l
+    JOIN silo AS s ON l.fk_silos = s.id_silo;
+
+-- -----------------------------------
+-- VIEW: silos de cada empresa com a ÚLTIMA leitura (usada nas duas dashboards)
+-- -----------------------------------
+CREATE OR REPLACE VIEW vw_silos_empresa AS
+SELECT
+    s.id_silo,
+    s.nome_silo,
+    g.nome_grao,
+    s.capacidade_max_ton,
+    s.status,
+    s.motivo_inoperante,
+    p.id_propriedade,
+    p.nome_propriedade,
+    p.fk_empresas,
+    IFNULL(v.porcentagem, 0) AS porcentagem,
+    IFNULL(v.armazenado_ton, 0) AS armazenado_ton,
+    v.data_hora AS data_leitura,
+    DATE_FORMAT(v.data_hora, '%d/%m/%Y às %H:%i') AS ultima_leitura,
+    DATE_FORMAT(v.data_hora, '%H:%i') AS hora_leitura
+FROM silo AS s
+    JOIN graos AS g ON s.fk_graos = g.id_grao
+    JOIN propriedades AS p ON s.fk_propriedades = p.id_propriedade
+    LEFT JOIN vw_leituras_silo AS v
+        ON v.id_leitura = (SELECT MAX(id_leitura) FROM leituras_sensor WHERE fk_silos = s.id_silo);
+
+-- -----------------------------------
+-- VIEW: média, mínima e máxima da ocupação por silo (métricas da Sprint 3)
+-- -----------------------------------
+CREATE OR REPLACE VIEW vw_metricas_silo AS
+SELECT
+    fk_silos,
+    COUNT(*) AS qtd_leituras,
+    ROUND(AVG(porcentagem), 1) AS media_ocupacao,
+    MIN(porcentagem) AS minima_ocupacao,
+    MAX(porcentagem) AS maxima_ocupacao
+FROM vw_leituras_silo
+GROUP BY fk_silos;
+
 
 -- =====================================
 -- SILOS_ALERTAS
