@@ -59,7 +59,7 @@ const serial = async (
 
             // este insert irá inserir os dados na tabela "medida"
 
-            for (let contador = 1; contador < array.length; contador++) {
+            for (let contador = 1; contador < 28; contador++) {
                 let numero = Number(((Math.random() * 4) + 1).toFixed())
                 await poolBancoDados.execute(
                     'INSERT INTO leituras_sensor (distancia_lida_m, fk_silos) VALUES (?, ?)',
