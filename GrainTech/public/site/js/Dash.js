@@ -378,6 +378,11 @@ function atualizarSilo() {
 
   limiteTexto.innerHTML = LIMITE_CRITICO + "%";
 
+  // Pede para o banco gravar o alerta em silos_alertas (rota POST /alertas/critico/:idSilo)
+  for (let i = 0; i < criticos.length; i++) {
+    registrarAlertaCritico(criticos[i].silo);
+  }
+
   let lista = "";
 
   for (let i = 0; i < criticos.length; i++) {
@@ -416,6 +421,34 @@ function atualizarSilo() {
   }
 
   listaCriticos.innerHTML = lista;
+}
+
+// Horário da leitura que já foi enviada de cada silo (evita mandar a mesma leitura a cada 2 s)
+let alertas_enviados = {};
+
+// Grava o alerta crítico no banco. Quem decide se grava é o servidor:
+// ele confere se o silo está Ativo, se a última leitura está a partir de 90%
+// e se não tem alerta desse silo nos últimos 10 minutos
+function registrarAlertaCritico(silo) {
+  if (alertas_enviados[silo.id] == silo.hora) {
+    return;
+  }
+  alertas_enviados[silo.id] = silo.hora;
+
+  fetch(`/alertas/critico/${silo.id}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json"
+    }
+  }).then(function (resposta) {
+    if (resposta.status == 201) {
+      console.log(`Alerta crítico registrado para o ${silo.nome}`);
+    } else if (resposta.status != 200) {
+      console.error(`Erro ao registrar alerta: a rota /alertas/critico/${silo.id} respondeu ${resposta.status}`);
+    }
+  }).catch(function (erro) {
+    console.error(`Erro ao registrar alerta crítico: ${erro.message}`);
+  });
 }
 
 // Silos em observação: ativos, a partir do LIMITE_IDEAL e abaixo do LIMITE_CRITICO

@@ -39,24 +39,37 @@ function obterSilos() {
     }
     return [];
   }).then(function (resultado) {
+    // Guarda a lista anterior para manter o valor dos silos que não estão ativos
+    let silos_anteriores = silos;
     silos = [];
     let maior_data = "";
 
     for (let i = 0; i < resultado.length; i++) {
       let registro = resultado[i];
+      let inoperante = registro.status != "Ativo";
+      let armazenado = Number(registro.armazenado_ton);
+
+      // Silo não ativo: não acompanha o sensor, fica com o valor que já estava na tela
+      if (inoperante) {
+        for (let j = 0; j < silos_anteriores.length; j++) {
+          if (silos_anteriores[j].id == registro.id_silo && silos_anteriores[j].inoperante) {
+            armazenado = silos_anteriores[j].armazenado;
+          }
+        }
+      }
 
       silos.push({
         id: registro.id_silo,
         nome: registro.nome_silo,
         grao: registro.nome_grao,
         capacidade: Number(registro.capacidade_max_ton),
-        armazenado: Number(registro.armazenado_ton),
-        inoperante: registro.status != "Ativo",
+        armazenado: armazenado,
+        inoperante: inoperante,
         motivo: registro.motivo_inoperante || ""
       });
 
-      // A "Última leitura" do cabeçalho é a leitura mais recente entre os silos
-      if (registro.data_leitura != null && registro.data_leitura > maior_data) {
+      // A "Última leitura" do cabeçalho é a leitura mais recente entre os silos ativos
+      if (inoperante == false && registro.data_leitura != null && registro.data_leitura > maior_data) {
         maior_data = registro.data_leitura;
         ultima_leitura = registro.ultima_leitura;
       }
